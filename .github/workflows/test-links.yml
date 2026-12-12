@@ -26,7 +26,13 @@ jobs:
           d.quit()
           PY
           python3 t.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-safari
+          path: out/*
       - name: iPhone + iPad Safari (simulators)
+        timeout-minutes: 15
         run: |
           python3 - <<'PY' > devs.txt
           import json,subprocess
@@ -43,11 +49,11 @@ jobs:
           for UD in $IPHONE $IPAD; do
             NAME=$(xcrun simctl list devices | grep $UD | sed 's/ (.*//' | xargs | tr ' ' '_')
             xcrun simctl boot $UD || true
-            xcrun simctl bootstatus $UD -b || true
+            timeout 240 xcrun simctl bootstatus $UD -b || true
             for G in surge breaker; do
-              xcrun simctl openurl $UD "https://aionline-$G.pages.dev"
+              timeout 60 xcrun simctl openurl $UD "https://aionline-$G.pages.dev"
               sleep 25
-              xcrun simctl io $UD screenshot "out/${NAME}-safari-$G.png"
+              timeout 60 xcrun simctl io $UD screenshot "out/${NAME}-safari-$G.png"
               echo "$NAME $G opened, screenshot taken" >> out/ios-safari.log
             done
           done
@@ -55,5 +61,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: link-tests
+          name: ios-safari
           path: out/*
