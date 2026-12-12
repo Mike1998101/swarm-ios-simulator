@@ -1,0 +1,512 @@
+{
+ "ship0": {
+  "title": "Heavy VTOL gunship",
+  "author": "Kai Xiang",
+  "url": "https://sketchfab.com/3d-models/none-86d336e0fa6f40329de8cda4a71d8a17",
+  "license": "CC Attribution"
+ },
+ "ship2": {
+  "title": "Sci-Fi Personal Space Pod Ship(weekly challenge)",
+  "author": "futaba@blender",
+  "url": "https://sketchfab.com/3d-models/none-b158f01dd4a9416fb689ca4401856e7a",
+  "license": "CC Attribution"
+ },
+ "ship3": {
+  "title": "Space Fighter",
+  "author": "Comrade1280",
+  "url": "https://sketchfab.com/3d-models/none-e766136d4871441289d37d44a4bbcd3b",
+  "license": "CC Attribution"
+ },
+ "ship4": {
+  "title": "Flying Fox / Batwing Low Poly",
+  "author": "Shaz",
+  "url": "https://sketchfab.com/3d-models/none-03e53e24c16f4fbb9be96f6c52070ed0",
+  "license": "CC Attribution"
+ },
+ "ship5": {
+  "title": "TSS Assault Starfighter",
+  "author": "Robin Butler",
+  "url": "https://sketchfab.com/3d-models/none-08eeede2cb804c9a9ba99cdee1a32fea",
+  "license": "CC Attribution"
+ },
+ "ship6": {
+  "title": "D.S.S. Harbinger battle cruiser",
+  "author": "Comrade1280",
+  "url": "https://sketchfab.com/3d-models/none-474f62d00ed54212b37f93ce91569c53",
+  "license": "CC Attribution"
+ },
+ "ship7": {
+  "title": "SpaceShip",
+  "author": "JazOone",
+  "url": "https://sketchfab.com/3d-models/none-6164a883f57f4f13938c3c5999bc0e1f",
+  "license": "CC Attribution"
+ },
+ "cr1": {
+  "title": "Bug",
+  "author": "Sylvia Atienza",
+  "url": "https://sketchfab.com/3d-models/none-3f3e2ed9e31c4fff9e44637173514d7b",
+  "license": "CC Attribution"
+ },
+ "cr2": {
+  "title": "Kalypser",
+  "author": "Crowlers666",
+  "url": "https://sketchfab.com/3d-models/none-49a5179ff5e2434894c18abdfb9452cb",
+  "license": "CC Attribution"
+ },
+ "cr3": {
+  "title": "Armored Crab",
+  "author": "Ischa Soetewey",
+  "url": "https://sketchfab.com/3d-models/none-df63d81358944337af1add54f19821ad",
+  "license": "CC Attribution"
+ },
+ "cr4": {
+  "title": "FREE Eldritch horror Inspired Creature",
+  "author": "Axinovium",
+  "url": "https://sketchfab.com/3d-models/none-dedd097fb3ea4b388c7d7c71d5908d3c",
+  "license": "CC Attribution"
+ },
+ "cr5": {
+  "title": "Cyberpunk Drone Concept Design",
+  "author": "Berk Gedik",
+  "url": "https://sketchfab.com/3d-models/none-09e7406fc76248a2866209025588dad0",
+  "license": "CC Attribution"
+ },
+ "cr6": {
+  "title": "Alien Spider thingy",
+  "author": "Duane's Mind",
+  "url": "https://sketchfab.com/3d-models/none-dc2a73d5b3c048c5bc07348ea08fab84",
+  "license": "CC Attribution"
+ },
+ "cr8": {
+  "title": "Head spider",
+  "author": "silicat",
+  "url": "https://sketchfab.com/3d-models/none-c8b0a9f489c04228b97c47171268ba67",
+  "license": "CC Attribution"
+ },
+ "cr9": {
+  "title": "Demon Mask",
+  "author": "egorova.e",
+  "url": "https://sketchfab.com/3d-models/none-e8f1ddf1cd344a50bdb4a30beaff8333",
+  "license": "CC Attribution"
+ },
+ "boss0": {
+  "title": "Colony Tactical Ship",
+  "author": "R-LAB",
+  "url": "https://sketchfab.com/3d-models/none-050dae751a404f3087aac9241958e2b1",
+  "license": "CC Attribution"
+ },
+ "boss3": {
+  "title": "Space Ship",
+  "author": "Comrade1280",
+  "url": "https://sketchfab.com/3d-models/none-63ce372c1aa843e98bf1548109e055d8",
+  "license": "CC Attribution"
+ },
+ "boss4": {
+  "title": "Seran (DECIMATE)",
+  "author": "Jek",
+  "url": "https://sketchfab.com/3d-models/none-f70878e00f22478a8e10099e80222d9e",
+  "license": "CC Attribution"
+ },
+ "boss8": {
+  "title": "Sci Fi Space Shuttle \"Vanguard\"",
+  "author": "markkingsnorth",
+  "url": "https://sketchfab.com/3d-models/none-eea15255a92f4ca2841eb74657d96e88",
+  "license": "CC Attribution"
+ },
+ "boss10": {
+  "title": "CCS Class Battlecruiser",
+  "author": "Marr Velz",
+  "url": "https://sketchfab.com/3d-models/none-0e71c080aabe4ab188e1f3af2d8e60bd",
+  "license": "CC Attribution"
+ },
+ "ship1": {
+  "title": "Northstar fighter ship",
+  "author": "Mark Bai",
+  "url": "https://sketchfab.com/3d-models/none-a45170bb77fc4c568b7d94050ecbf54c",
+  "license": "CC Attribution"
+ },
+ "boss2": {
+  "title": "Sky Cruiser RS",
+  "author": "R-LAB",
+  "url": "https://sketchfab.com/3d-models/none-ca64482cdbb54dcab3d43e48387d7efc",
+  "license": "CC Attribution"
+ },
+ "boss5": {
+  "title": "Destructor Pesado Alkahalid",
+  "author": "doclusifer2",
+  "url": "https://sketchfab.com/3d-models/none-41fe5896110b469a8bf35726e24bceba",
+  "license": "CC Attribution"
+ },
+ "boss6": {
+  "title": "military Mech",
+  "author": "Doaa Sheha",
+  "url": "https://sketchfab.com/3d-models/none-49c464a639d34c97b20032a5018c6a04",
+  "license": "CC Attribution"
+ },
+ "boss7": {
+  "title": "Red Dragon bust",
+  "author": "Polenta",
+  "url": "https://sketchfab.com/3d-models/none-92fefac5f4114b9580fce671db6c7080",
+  "license": "CC Attribution"
+ },
+ "boss9": {
+  "title": "CAS Class Assault Carrier",
+  "author": "Marr Velz",
+  "url": "https://sketchfab.com/3d-models/none-76c3a276eee64ae2bd83a8ead67880db",
+  "license": "CC Attribution"
+ },
+ "boss11": {
+  "title": "Organic alien spaceship",
+  "author": "RickStikkelorum",
+  "url": "https://sketchfab.com/3d-models/none-af5018eeddab45919a11b9df3e86754c",
+  "license": "CC Attribution"
+ },
+ "bossQ": {
+  "title": "Queen Faced Bug",
+  "author": "Sharon Kunne",
+  "url": "https://sketchfab.com/3d-models/none-f630cebba1c34ee983ed8ab349b323c4",
+  "license": "CC Attribution"
+ },
+ "boss1": {
+  "title": "Alien Battleship Concept A",
+  "author": "larrynguyen",
+  "url": "https://sketchfab.com/3d-models/none-a87e002d68bb4554aa7a64b4a81a3066",
+  "license": "CC Attribution"
+ },
+ "cr0": {
+  "title": "Insectoid Alien",
+  "author": "DrTowers",
+  "url": "https://sketchfab.com/3d-models/none-94430de06432451ea83d0471a8fe95d1",
+  "license": "CC Attribution"
+ },
+ "cr11": {
+  "title": "Alien Brain Creature",
+  "author": "sadmansomi17",
+  "url": "https://sketchfab.com/3d-models/none-ac198c01bf7646b9b8a763fd3754b034",
+  "license": "CC Attribution"
+ },
+ "cr7": {
+  "title": "Crowler",
+  "author": "Crowlers666",
+  "url": "https://sketchfab.com/3d-models/none-4d283398ffdd49508b5384f9b171efa6",
+  "license": "CC Attribution"
+ },
+ "cr10": {
+  "title": "Monster bug",
+  "author": "llllkkmm",
+  "url": "https://sketchfab.com/3d-models/none-471a7d14ce59485cb0dfdb8ff16e896b",
+  "license": "CC Attribution"
+ },
+ "sfx_boom": {
+  "title": "Boom Pack 1 (explosions)",
+  "author": "dklon",
+  "url": "https://opengameart.org/content/boom-pack-1",
+  "license": "CC-BY 3.0"
+ },
+ "sfx_scifi": {
+  "title": "50 CC0 sci-fi SFX",
+  "author": "rubberduck",
+  "url": "https://opengameart.org/content/50-cc0-sci-fi-sfx",
+  "license": "CC0"
+ },
+ "sfx_digital": {
+  "title": "Digital sound effects",
+  "author": "Kenney",
+  "url": "https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc",
+  "license": "CC0"
+ },
+ "pl_ring": {
+  "title": "Ringed Gas Giant Planet",
+  "author": "berzerkey",
+  "url": "https://sketchfab.com/3d-models/none-b4e21775e84e4cf3890f7796cfab1aca",
+  "license": "CC Attribution"
+ },
+ "pl_gas": {
+  "title": "Gas Giant",
+  "author": "VM-Models",
+  "url": "https://sketchfab.com/3d-models/none-aa328c29ddb94b6db32e44a1c2bf6993",
+  "license": "CC Attribution"
+ },
+ "pl_earth": {
+  "title": "Earth",
+  "author": "Akshat",
+  "url": "https://sketchfab.com/3d-models/none-41fc80d85dfd480281f21b74b2de2faa",
+  "license": "CC Attribution"
+ },
+ "pl_moon": {
+  "title": "Moon",
+  "author": "Akshat",
+  "url": "https://sketchfab.com/3d-models/none-4db2273f6dd943b8ad7fa5e3b1b2431a",
+  "license": "CC Attribution"
+ },
+ "pl_mars": {
+  "title": "Planet Mars - NASA Mars Landing 2021",
+  "author": "Thomas Flynn",
+  "url": "https://sketchfab.com/3d-models/none-f735027736264c41b980193ee0aaf651",
+  "license": "CC0"
+ },
+ "pl_saturn": {
+  "title": "Saturn",
+  "author": "Akshat",
+  "url": "https://sketchfab.com/3d-models/none-8fb67d3defd74aaa880df3a08317e641",
+  "license": "CC Attribution"
+ },
+ "ast0": {
+  "title": "Antarctic Meteorite Sample EET 87720,0",
+  "author": "NASA Astromaterials 3D",
+  "url": "https://sketchfab.com/3d-models/none-407d409f275b4d71a6d621fb140728d8",
+  "license": "CC0"
+ },
+ "ast1": {
+  "title": "Antarctic Meteorite Sample GRO 17063,0",
+  "author": "NASA Astromaterials 3D",
+  "url": "https://sketchfab.com/3d-models/none-8dbceb5ab03f40ee9bb6a200c9e4a935",
+  "license": "CC0"
+ },
+ "sun": {
+  "title": "Hot sun",
+  "author": "leha_pu",
+  "url": "https://sketchfab.com/3d-models/none-c3d84ec0290c4a04a23913edb0db3c9a",
+  "license": "CC Attribution"
+ },
+ "missile": {
+  "title": "AIM-424 MALICE Missile - Low Poly, Textured",
+  "author": "xFORTUNAx",
+  "url": "https://sketchfab.com/3d-models/none-b4740bf49e0f42c89aa90fb3a39b6b06",
+  "license": "CC Attribution"
+ },
+ "p_jup": {
+  "title": "Realistic Jupiter",
+  "author": "Shady Tex",
+  "url": "https://sketchfab.com/3d-models/none-993ba62a539e4c308e9e3137df454ed6",
+  "license": "CC Attribution"
+ },
+ "p_earth8k": {
+  "title": "Realistic Earth 8K",
+  "author": "Shady Tex",
+  "url": "https://sketchfab.com/3d-models/none-899b7a8202ed48f0a0903c33cb5501b6",
+  "license": "CC Attribution"
+ },
+ "p_venus": {
+  "title": "Venus  Realistic 8K",
+  "author": "Shady Tex",
+  "url": "https://sketchfab.com/3d-models/none-2aa7e3beae7841299376808bcf3306b8",
+  "license": "CC Attribution"
+ },
+ "p_mercury": {
+  "title": "Mercury Realistic 8K",
+  "author": "Shady Tex",
+  "url": "https://sketchfab.com/3d-models/none-215f364627054d25ae03bcd72afda714",
+  "license": "CC Attribution"
+ },
+ "p_saturn8k": {
+  "title": "Realistic Saturn 8K",
+  "author": "Shady Tex",
+  "url": "https://sketchfab.com/3d-models/none-e7a4eecf7c114d06828a044c1c4f15ae",
+  "license": "CC Attribution"
+ },
+ "p_serendip": {
+  "title": "Planet Serendip : Free Sample",
+  "author": "Duael",
+  "url": "https://sketchfab.com/3d-models/none-b80dd5f7375448ceb60fc63bce90814f",
+  "license": "CC Attribution"
+ },
+ "p_makemake": {
+  "title": "Makemake (an artist's interpretation)",
+  "author": "SebastianSosnowski",
+  "url": "https://sketchfab.com/3d-models/none-2c94f788880c4e8ea6bb3b8d251e1db5",
+  "license": "CC Attribution"
+ },
+ "p_earthatm": {
+  "title": "Realistic Earth with Atmosphere & Clouds",
+  "author": "otajonabduxakimov8",
+  "url": "https://sketchfab.com/3d-models/none-fa8bc9f252554fe49133554bc705e919",
+  "license": "CC Attribution"
+ },
+ "tur0": {
+  "title": "Sci-Fi Turret",
+  "author": "JonasDelnaye",
+  "url": "https://sketchfab.com/3d-models/none-fe59a306020d4492b50eea6ec47226a3",
+  "license": "CC Attribution"
+ },
+ "tur1": {
+  "title": "Sci-fi Turret 3",
+  "author": "everlasting17th",
+  "url": "https://sketchfab.com/3d-models/none-28fb90b851b5454589f5170b08c8c66d",
+  "license": "CC Attribution"
+ },
+ "tur2": {
+  "title": "Rocket turret - free",
+  "author": "NETRUNNER_pl",
+  "url": "https://sketchfab.com/3d-models/none-851d6d54020944608840951800085025",
+  "license": "CC Attribution"
+ },
+ "base0": {
+  "title": "Gangut space hub",
+  "author": "Comrade1280",
+  "url": "https://sketchfab.com/3d-models/none-db9e338f04ae402c82f8ebdf12b55f9e",
+  "license": "CC Attribution"
+ },
+ "base1": {
+  "title": "Lowpoly Sci-Fi Military Base",
+  "author": "Abhishek Farswan",
+  "url": "https://sketchfab.com/3d-models/none-8da24f11850d40608d53c636c4f8e4e5",
+  "license": "CC Attribution"
+ },
+ "ast_j0": {
+  "title": "Sputnik 1",
+  "author": "uperesito",
+  "url": "https://sketchfab.com/3d-models/none-a9ae7f57c7cf4c0ca9119cf3b6ef4c2f",
+  "license": "CC Attribution"
+ },
+ "ast_j1": {
+  "title": "Venera 12-14",
+  "author": "tashtego",
+  "url": "https://sketchfab.com/3d-models/none-8dabffdd60f24bcba9dc8ca57e73f620",
+  "license": "CC Attribution"
+ },
+ "ast_j2": {
+  "title": "Vikram Lander",
+  "author": "sohamr.sr",
+  "url": "https://sketchfab.com/3d-models/none-a841f322833d4db29e5ab74cdb1c0d24",
+  "license": "CC Attribution"
+ },
+ "ast_j3": {
+  "title": "Voyager-1",
+  "author": "illidroid",
+  "url": "https://sketchfab.com/3d-models/none-39bececb8b5d48a3ad0070e720586759",
+  "license": "CC Attribution"
+ },
+ "ast_j4": {
+  "title": "Hubble Space Telescope",
+  "author": "ycq201",
+  "url": "https://sketchfab.com/3d-models/none-e668becf33134030ac2de62104cbd23d",
+  "license": "CC Attribution"
+ },
+ "ast_j5": {
+  "title": "Space Cast One",
+  "author": "The Cable Center",
+  "url": "https://sketchfab.com/3d-models/none-1a394494f2274d1ca6903c9ea75170ae",
+  "license": "CC0"
+ },
+ "ast_j6": {
+  "title": "Primitive Structural Module",
+  "author": "d880",
+  "url": "https://sketchfab.com/3d-models/none-5fe7d9fd5a414337a85709977d169e7a",
+  "license": "CC Attribution"
+ },
+ "ast_j7": {
+  "title": "Pragyan Rover",
+  "author": "sohamr.sr",
+  "url": "https://sketchfab.com/3d-models/none-2a84cfca3dc54359a3bd834fb279e9fd",
+  "license": "CC Attribution"
+ },
+ "ast_j8": {
+  "title": "Lunar Ship LK LANDER",
+  "author": "leopro",
+  "url": "https://sketchfab.com/3d-models/none-e8de5a44582d41e99fb1ebeed6664e4d",
+  "license": "CC Attribution"
+ },
+ "ast_j9": {
+  "title": "[Public Test Scan] Apollo 10 Capsule",
+  "author": "Thomas Flynn",
+  "url": "https://sketchfab.com/3d-models/none-4581bf090daa400a81156eef3936a981",
+  "license": "CC Attribution"
+ },
+ "base2": {
+  "title": "Alien Mothership",
+  "author": "Trockk",
+  "url": "https://sketchfab.com/3d-models/none-ba988f501f8947df8676ac56e1864917",
+  "license": "CC Attribution"
+ },
+ "base3": {
+  "title": "Alien Mothership",
+  "author": "vandoughairyhunx",
+  "url": "https://sketchfab.com/3d-models/none-c1712d3f61c042d1a44709addd028e62",
+  "license": "CC Attribution"
+ },
+ "base4": {
+  "title": "Ufo Arrival Mothership",
+  "author": "Trockk",
+  "url": "https://sketchfab.com/3d-models/none-23e38f590c7a4886a43f980743c4b180",
+  "license": "CC Attribution"
+ },
+ "base5": {
+  "title": "Thorn Sentinal Mothership",
+  "author": "Trockk",
+  "url": "https://sketchfab.com/3d-models/none-03a2bcef622046289e0a74db72346a6b",
+  "license": "CC Attribution"
+ },
+ "base6": {
+  "title": "Alien Communication Tower",
+  "author": "achrefrhm9",
+  "url": "https://sketchfab.com/3d-models/none-79ec1e91e19b49f399fdbc0714d57621",
+  "license": "CC Attribution"
+ },
+ "base7": {
+  "title": "NRG ALIEN INVADER TOWER DEFENCE GAME (LOW POLY)",
+  "author": "Trockk",
+  "url": "https://sketchfab.com/3d-models/none-b10d32371c8340119aaadade61c9c4a8",
+  "license": "CC Attribution"
+ },
+ "base8": {
+  "title": "V.E.P. III: Defensive Laser Outpost",
+  "author": "Kevin Mercer",
+  "url": "https://sketchfab.com/3d-models/none-c0c8e7d87a0440d8a6f9d58616925cfe",
+  "license": "CC Attribution"
+ },
+ "ast_g0": {
+  "title": "Crashed Spaceship",
+  "author": "osmosikum",
+  "url": "https://sketchfab.com/3d-models/none-f2696bbc764e45a3a22d18e4150635a4",
+  "license": "CC Attribution"
+ },
+ "ast_g1": {
+  "title": "Alien skeleton",
+  "author": "pooiloui2",
+  "url": "https://sketchfab.com/3d-models/none-0176990b69cc4fadafd01f85b3636c43",
+  "license": "CC Attribution"
+ },
+ "ast_g2": {
+  "title": "Alien Eggs",
+  "author": "James Stone",
+  "url": "https://sketchfab.com/3d-models/none-a630aa96daf840fcb852283ebcecb0e7",
+  "license": "CC Attribution"
+ },
+ "ast_g3": {
+  "title": "Alien egg",
+  "author": "Andrew Mad",
+  "url": "https://sketchfab.com/3d-models/none-7a6a2d6d3553479dbe7e288c41ca5a59",
+  "license": "CC Attribution"
+ },
+ "ast_g4": {
+  "title": "Crashed UFO",
+  "author": "horizon man",
+  "url": "https://sketchfab.com/3d-models/none-091359b05ab4450a8d2de9744d5af00f",
+  "license": "CC Attribution"
+ },
+ "ast_g5": {
+  "title": "UFO Crashed",
+  "author": "e_nelson",
+  "url": "https://sketchfab.com/3d-models/none-bc0fde6c3bd44d61bd1e65b22afb8523",
+  "license": "CC Attribution"
+ },
+ "ast_g6": {
+  "title": "Classic Sci-Fi Flying Saucer UFO",
+  "author": "\ud835\udd9d\ud835\udd8e\ud835\udd88\ud835\udd94\ud835\udd97 \ud835\udd89\ud835\udd8a\ud835\udd9b\ud835\udd98\ud835\udd99\ud835\udd86\ud835\udd97 \u2655",
+  "url": "https://sketchfab.com/3d-models/none-a2c877aab2b64c6db0f69d2e5b5d88d3",
+  "license": "CC Attribution"
+ },
+ "ast_g7": {
+  "title": "Ufo",
+  "author": "Batuhan13",
+  "url": "https://sketchfab.com/3d-models/none-cbdcd50550d440e6b7b6060adce4ee6a",
+  "license": "CC Attribution"
+ },
+ "ast_g8": {
+  "title": "Zetan Artifact",
+  "author": "thanoidiscominggaming",
+  "url": "https://sketchfab.com/3d-models/none-3fed0c8a227744b698a8750fd30196ee",
+  "license": "CC Attribution"
+ }
+}
