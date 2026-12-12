@@ -1,6 +1,9 @@
 name: Test game links on Mac Safari + iPhone + iPad
 on: workflow_dispatch
 
+permissions:
+  contents: write
+
 jobs:
   test:
     runs-on: macos-latest
@@ -49,11 +52,11 @@ jobs:
           for UD in $IPHONE $IPAD; do
             NAME=$(xcrun simctl list devices | grep $UD | sed 's/ (.*//' | xargs | tr ' ' '_')
             xcrun simctl boot $UD || true
-            timeout 240 xcrun simctl bootstatus $UD -b || true
+            xcrun simctl bootstatus $UD -b || true
             for G in surge breaker; do
-              timeout 60 xcrun simctl openurl $UD "https://aionline-$G.pages.dev"
+              xcrun simctl openurl $UD "https://aionline-$G.pages.dev"
               sleep 25
-              timeout 60 xcrun simctl io $UD screenshot "out/${NAME}-safari-$G.png"
+              xcrun simctl io $UD screenshot "out/${NAME}-safari-$G.png"
               echo "$NAME $G opened, screenshot taken" >> out/ios-safari.log
             done
           done
@@ -63,3 +66,10 @@ jobs:
         with:
           name: ios-safari
           path: out/*
+      - name: Save screenshots and logs into the repo (results folder)
+        if: always()
+        run: |
+          mkdir -p results/run-${{ github.run_id }}
+          for f in out/*; do case "$f" in *.png) sips -Z 1000 "$f" --out "results/run-${{ github.run_id }}/$(basename $f)" >/dev/null;; *) cp "$f" results/run-${{ github.run_id }}/;; esac; done
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add results && git commit -m "results run ${{ github.run_id }}" && git pull --rebase -q origin main && git push -q origin HEAD:main
