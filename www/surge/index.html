@@ -5183,8 +5183,18 @@
   function openUrl(u) { try { if (window.Android && Android.openExternal) { Android.openExternal(u); return; } window.open(u, '_blank'); } catch (e) { location.href = u; } }
   function startGame() {
     if (started) return; started = true;
-    var s = document.createElement('script'); s.type = 'module'; s.src = 'dist/bundle.js'; document.body.appendChild(s);
-    addAccountButton();
+    // Start only while the page is visible and focused. After a first sign-in the browser tab/app may still be in the
+    // background; booting the 3D scene then gave a wrong size and a shaking, unresponsive scene until restart.
+    function boot3d() {
+      var s = document.createElement('script'); s.type = 'module'; s.src = 'dist/bundle.js'; document.body.appendChild(s);
+      addAccountButton();
+      [150, 600, 1500, 3000].forEach(function (ms) { setTimeout(function () { try { window.dispatchEvent(new Event('resize')); } catch (e) {} }, ms); });
+    }
+    function whenVisible() {
+      if (document.visibilityState === 'visible' && (!document.hasFocus || document.hasFocus())) { requestAnimationFrame(function () { setTimeout(boot3d, 250); }); return; }
+      var t = setInterval(function () { if (document.visibilityState === 'visible' && (!document.hasFocus || document.hasFocus())) { clearInterval(t); requestAnimationFrame(function () { setTimeout(boot3d, 400); }); } }, 200);
+    }
+    whenVisible();
   }
 
   // ---------- sign-in screen ----------
