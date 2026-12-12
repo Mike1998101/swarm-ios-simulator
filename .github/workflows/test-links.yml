@@ -1,14 +1,20 @@
 name: Test game links on Mac Safari + iPhone + iPad
 on: workflow_dispatch
-
 permissions:
   contents: write
 
 jobs:
   test:
     runs-on: macos-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [mac, iPhone, iPad]
     steps:
+      - uses: actions/checkout@v4
       - name: Mac Safari (real Safari on macOS)
+        if: matrix.target == 'mac'
         run: |
           mkdir -p out
           sudo safaridriver --enable
@@ -22,54 +28,43 @@ jobs:
           for name, url in [("surge", "https://aionline-surge.pages.dev"), ("breaker", "https://aionline-breaker.pages.dev")]:
               d.get(url); time.sleep(12)
               d.save_screenshot(f"out/mac-safari-{name}.png")
-              log.append(f"{name}: title={d.title!r} gateText={d.execute_script('return document.body.innerText.slice(0,120)')!r}")
+              log.append(f"{name}: title={d.title!r}")
               log.append(f"{name}: userAgent={d.execute_script('return navigator.userAgent')}")
           open("out/mac-safari.log", "w").write("\n".join(log))
           print("\n".join(log))
           d.quit()
           PY
           python3 t.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: mac-safari
-          path: out/*
-      - name: iPhone + iPad Safari (simulators)
-        timeout-minutes: 15
+      - name: iPhone / iPad Safari (simulator)
+        if: matrix.target != 'mac'
         run: |
-          python3 - <<'PY' > devs.txt
-          import json,subprocess
+          mkdir -p out
+          UD=$(python3 - <<'PY'
+          import json,subprocess,os
           d=json.loads(subprocess.check_output(['xcrun','simctl','list','devices','available','-j']))['devices']
-          ip=pad=None
+          want=os.environ.get('WANT','iPhone')
           for rt,ds in d.items():
               if 'iOS' not in rt: continue
               for x in ds:
-                  if x['name'].startswith('iPhone') and not ip: ip=x['udid']
-                  if x['name'].startswith('iPad') and not pad: pad=x['udid']
-          print(ip, pad)
+                  if x['name'].startswith(want): print(x['udid']); raise SystemExit
           PY
-          read IPHONE IPAD < devs.txt
-          for UD in $IPHONE $IPAD; do
-            NAME=$(xcrun simctl list devices | grep $UD | sed 's/ (.*//' | xargs | tr ' ' '_')
-            xcrun simctl boot $UD || true
-            xcrun simctl bootstatus $UD -b || true
-            for G in surge breaker; do
-              xcrun simctl openurl $UD "https://aionline-$G.pages.dev"
-              sleep 25
-              xcrun simctl io $UD screenshot "out/${NAME}-safari-$G.png"
-              echo "$NAME $G opened, screenshot taken" >> out/ios-safari.log
-            done
+          )
+          echo "device $UD" | tee out/ios-${{ matrix.target }}.log
+          xcrun simctl boot $UD || true
+          xcrun simctl bootstatus $UD -b || true
+          for G in surge breaker; do
+            xcrun simctl openurl $UD "https://aionline-$G.pages.dev"
+            sleep 30
+            xcrun simctl io $UD screenshot "out/${{ matrix.target }}-safari-$G.png"
+            echo "${{ matrix.target }} Safari opened $G" | tee -a out/ios-${{ matrix.target }}.log
           done
-          cat out/ios-safari.log
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: ios-safari
-          path: out/*
+        env:
+          WANT: ${{ matrix.target }}
       - name: Save screenshots and logs into the repo (results folder)
         if: always()
         run: |
-          mkdir -p results/run-${{ github.run_id }}
-          for f in out/*; do case "$f" in *.png) sips -Z 1000 "$f" --out "results/run-${{ github.run_id }}/$(basename $f)" >/dev/null;; *) cp "$f" results/run-${{ github.run_id }}/;; esac; done
+          D=results/run-${{ github.run_id }}; mkdir -p $D
+          for f in out/*; do case "$f" in *.png) sips -Z 1000 "$f" --out "$D/$(basename $f)" >/dev/null;; *) cp "$f" $D/;; esac; done
           git config user.name "github-actions"; git config user.email "actions@github.com"
-          git add results && git commit -m "results run ${{ github.run_id }}" && git pull --rebase -q origin main && git push -q origin HEAD:main
+          git add results && git commit -m "results ${{ matrix.target }} ${{ github.run_id }}"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
