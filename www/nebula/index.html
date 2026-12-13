@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="pillowfort:mobile-ready" content="portrait">
+  <title>Nebula Strike</title>
+  <style>
+    @font-face {
+      font-family: 'Audiowide';
+      src: url('assets/fonts/Audiowide-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'ChakraPetch';
+      src: url('assets/fonts/ChakraPetch-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'ChakraPetch';
+      src: url('assets/fonts/ChakraPetch-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: #040714;
+      font-family: 'ChakraPetch', sans-serif;
+    }
+    #game-root {
+      width: 100vw;
+      height: 100dvh;
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background: #040714;
+    }
+    canvas {
+      display: block;
+      touch-action: none;
+    }
+    #sector-jump-bar {
+      position: fixed;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 8px;
+      background: rgba(9, 19, 43, 0.94);
+      border: 1.5px solid rgba(34, 232, 255, 0.65);
+      border-radius: 7px;
+      box-sizing: border-box;
+      z-index: 20;
+      font-family: 'ChakraPetch', sans-serif;
+    }
+    #sector-jump-bar .jump-label {
+      color: #94a3b8;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    #sector-jump-bar .jump-input {
+      width: 58px;
+      height: 20px;
+      padding: 0 6px;
+      background: #040b1d;
+      border: 1px solid rgba(56, 189, 248, 0.75);
+      border-radius: 5px;
+      color: #f8fafc;
+      font-family: 'Audiowide', sans-serif;
+      font-size: 11px;
+      text-align: center;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    #sector-jump-bar .jump-input:focus {
+      border-color: #fde047;
+      box-shadow: 0 0 8px rgba(253, 224, 71, 0.35);
+    }
+    #sector-jump-bar .jump-input::placeholder {
+      color: #64748b;
+      font-family: 'ChakraPetch', sans-serif;
+      font-weight: 700;
+    }
+    #sector-jump-bar .jump-go {
+      height: 20px;
+      padding: 0 9px;
+      background: #0284c7;
+      border: 1px solid #67e8f9;
+      border-radius: 5px;
+      color: #ffffff;
+      font-family: 'ChakraPetch', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    #sector-jump-bar .jump-go:hover {
+      background: #0ea5e9;
+    }
+    #sector-jump-bar .jump-select {
+      flex: 1;
+      min-width: 0;
+      height: 20px;
+      padding: 0 6px;
+      background: #040b1d;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      border-radius: 5px;
+      color: #e0f2fe;
+      font-family: 'ChakraPetch', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+    #sector-jump-bar .jump-select:focus {
+      border-color: #22e8ff;
+    }
+    #sector-jump-bar .jump-select option {
+      background: #060f24;
+      color: #e0f2fe;
+    }
+    #qa-bot-panel {
+      position: fixed;
+      left: 50%;
+      bottom: 8px;
+      transform: translateX(-50%);
+      display: none;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+      width: fit-content;
+      max-width: calc(100vw - 14px);
+      padding: 6px 8px;
+      background: rgba(6, 13, 32, 0.95);
+      border: 1.5px solid rgba(168, 85, 247, 0.85);
+      border-radius: 10px;
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.32), inset 0 0 12px rgba(34, 232, 255, 0.08);
+      z-index: 40;
+      font-family: 'ChakraPetch', sans-serif;
+    }
+    #qa-bot-panel .qa-main-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+    }
+    #qa-bot-panel .qa-params-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px 7px;
+      padding-top: 5px;
+      border-top: 1px solid rgba(168, 85, 247, 0.32);
+    }
+    #qa-bot-panel .qa-params-row.qa-collapsed {
+      display: none;
+    }
+    #qa-bot-panel .qa-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(11, 22, 48, 0.86);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 6px;
+      padding: 2px 5px;
+    }
+    #qa-bot-panel .qa-field-label {
+      color: #94a3b8;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    #qa-bot-panel .qa-select {
+      height: 20px;
+      padding: 0 4px;
+      background: #040b1d;
+      border: 1px solid rgba(103, 232, 249, 0.45);
+      border-radius: 4px;
+      color: #e0f2fe;
+      font-family: 'ChakraPetch', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+    #qa-bot-panel .qa-select:focus {
+      border-color: #c084fc;
+      box-shadow: 0 0 6px rgba(192, 132, 252, 0.4);
+    }
+    #qa-bot-panel .qa-select option {
+      background: #060f24;
+      color: #e0f2fe;
+    }
+    #qa-bot-panel .qa-status {
+      color: #e9d5ff;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      margin-right: 2px;
+    }
+    #qa-bot-panel .qa-btn,
+    #qa-bot-gallery .qa-btn {
+      height: 22px;
+      padding: 0 7px;
+      background: #132245;
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      border-radius: 5px;
+      color: #e0f2fe;
+      font-family: 'ChakraPetch', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+    #qa-bot-panel .qa-btn:hover,
+    #qa-bot-gallery .qa-btn:hover {
+      background: #1d3566;
+    }
+    #qa-bot-panel .qa-btn-primary,
+    #qa-bot-gallery .qa-btn-primary {
+      background: #6d28d9;
+      border-color: #c084fc;
+      color: #ffffff;
+    }
+    #qa-bot-panel .qa-btn-primary:hover,
+    #qa-bot-gallery .qa-btn-primary:hover {
+      background: #7c3aed;
+    }
+    #qa-bot-panel .qa-btn-active {
+      background: #0e4a6f;
+      border-color: #22e8ff;
+      color: #ffffff;
+    }
+    #qa-bot-panel .qa-btn-close {
+      background: #1e293b;
+      border-color: #64748b;
+      color: #cbd5e1;
+      padding: 0 6px;
+    }
+    #qa-bot-panel .qa-speed-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 1px 2px;
+      background: rgba(11, 22, 48, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 6px;
+    }
+    #qa-bot-panel .qa-speed-btn {
+      height: 19px;
+      padding: 0 5px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      color: #94a3b8;
+      font-family: 'ChakraPetch', sans-serif;
+      font-size: 9.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #qa-bot-panel .qa-speed-btn:hover {
+      color: #e0f2fe;
+      background: rgba(30, 58, 138, 0.55);
+    }
+    #qa-bot-panel .qa-speed-btn.qa-speed-active {
+      background: #0284c7;
+      border-color: #67e8f9;
+      color: #ffffff;
+    }
+    #qa-bot-panel .qa-speed-btn.qa-speed-fast.qa-speed-active {
+      background: #b45309;
+      border-color: #fde047;
+      color: #fef9c3;
+    }
+    @media (max-width: 480px) {
+      #qa-bot-panel {
+        padding: 5px 6px;
+        gap: 4px;
+      }
+      #qa-bot-panel .qa-status {
+        font-size: 9px;
+      }
+      #qa-bot-panel .qa-btn {
+        height: 21px;
+        padding: 0 6px;
+        font-size: 9px;
+      }
+      #qa-bot-panel .qa-field {
+        padding: 1px 4px;
+      }
+      #qa-bot-panel .qa-select {
+        font-size: 9px;
+        height: 19px;
+      }
+    }
+    #qa-bot-gallery {
+      position: fixed;
+      left: 50%;
+      bottom: 88px;
+      transform: translateX(-50%);
+      width: min(560px, calc(100vw - 20px));
+      max-height: 46dvh;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      background: rgba(6, 13, 32, 0.96);
+      border: 1.5px solid rgba(34, 232, 255, 0.72);
+      border-radius: 10px;
+      z-index: 41;
+      font-family: 'ChakraPetch', sans-serif;
+      overflow: hidden;
+    }
+    #qa-bot-gallery .qa-gal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      color: #67e8f9;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+    #qa-bot-gallery .qa-gal-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    #qa-bot-gallery .qa-gal-empty {
+      color: #94a3b8;
+      font-size: 11px;
+      text-align: center;
+      padding: 12px 6px;
+    }
+    #qa-bot-gallery .qa-gal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      max-height: 36dvh;
+    }
+    #qa-bot-gallery .qa-gal-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 6px;
+    }
+    #qa-bot-gallery .qa-gal-item img {
+      width: 64px;
+      height: 42px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid rgba(103, 232, 249, 0.4);
+      flex-shrink: 0;
+    }
+    #qa-bot-gallery .qa-gal-meta-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    #qa-bot-gallery .qa-gal-meta {
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #qa-bot-gallery .qa-gal-sub {
+      color: #94a3b8;
+      font-size: 9.5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #qa-bot-gallery .qa-sev-badge {
+      display: inline-block;
+      padding: 0 5px;
+      margin-right: 5px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      vertical-align: middle;
+    }
+    #qa-bot-gallery .qa-sev-error { background: rgba(153, 27, 27, 0.9); color: #fecaca; border: 1px solid #f87171; }
+    #qa-bot-gallery .qa-sev-difficulty { background: rgba(146, 64, 14, 0.9); color: #fef08a; border: 1px solid #facc15; }
+    #qa-bot-gallery .qa-sev-stuck,
+    #qa-bot-gallery .qa-sev-perf { background: rgba(107, 33, 168, 0.9); color: #f3e8ff; border: 1px solid #c084fc; }
+    #qa-bot-gallery .qa-sev-manual { background: rgba(14, 74, 111, 0.9); color: #bae6fd; border: 1px solid #38bdf8; }
+    #qa-endless-report {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(2, 6, 23, 0.82);
+      z-index: 50;
+      font-family: 'ChakraPetch', sans-serif;
+    }
+    #qa-endless-report .eqa-card {
+      width: min(580px, 100%);
+      max-height: calc(100dvh - 20px);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 11px 14px;
+      background: rgba(6, 15, 36, 0.98);
+      border: 2px solid rgba(250, 204, 21, 0.9);
+      border-radius: 14px;
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.24), inset 0 0 18px rgba(34, 232, 255, 0.08);
+      color: #e2e8f0;
+      overflow-y: auto;
+    }
+    #qa-endless-report .eqa-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    #qa-endless-report .eqa-title {
+      font-family: 'Audiowide', sans-serif;
+      font-size: 14px;
+      color: #fde047;
+      letter-spacing: 0.3px;
+    }
+    #qa-endless-report .eqa-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      background: rgba(6, 78, 59, 0.95);
+      border: 1.5px solid #34d399;
+      color: #6ee7b7;
+    }
+    #qa-endless-report .eqa-badge.eqa-fail {
+      background: rgba(127, 29, 29, 0.95);
+      border-color: #f87171;
+      color: #fecaca;
+    }
+    #qa-endless-report .eqa-kpis {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    #qa-endless-report .eqa-kpi {
+      background: rgba(11, 24, 52, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      border-radius: 8px;
+      padding: 6px 9px;
+    }
+    #qa-endless-report .eqa-kpi-lbl {
+      font-size: 9px;
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 0.5px;
+    }
+    #qa-endless-report .eqa-kpi-val {
+      font-family: 'Audiowide', sans-serif;
+      font-size: 13px;
+      color: #22e8ff;
+      margin-top: 1px;
+    }
+    #qa-endless-report .eqa-kpi-sub {
+      font-size: 10px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-top: 1px;
+    }
+    #qa-endless-report .eqa-sec-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: #67e8f9;
+      letter-spacing: 0.7px;
+      margin-top: 1px;
+    }
+    #qa-endless-report .eqa-checks {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    #qa-endless-report .eqa-check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    #qa-endless-report .eqa-check-status {
+      color: #4ade80;
+      white-space: nowrap;
+    }
+    #qa-endless-report .eqa-waves {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    #qa-endless-report .eqa-wave-row {
+      display: grid;
+      grid-template-columns: 44px 70px 1fr 56px;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 8px;
+      background: rgba(11, 22, 48, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    #qa-endless-report .eqa-wave-num {
+      font-family: 'Audiowide', sans-serif;
+      color: #f8fafc;
+      font-size: 10px;
+    }
+    #qa-endless-report .eqa-wave-kind {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: #94a3b8;
+    }
+    #qa-endless-report .eqa-wave-kind.boss { color: #fb7185; }
+    #qa-endless-report .eqa-wave-kind.miniboss { color: #fbbf24; }
+    #qa-endless-report .eqa-wave-kind.swarm { color: #38bdf8; }
+    #qa-endless-report .eqa-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    #qa-endless-report .eqa-bar-track {
+      height: 5px;
+      background: #1e293b;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    #qa-endless-report .eqa-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #22e8ff, #facc15, #f43f5e);
+    }
+    #qa-endless-report .eqa-wave-detail {
+      font-size: 10px;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #qa-endless-report .eqa-hp-val {
+      text-align: right;
+      font-family: 'Audiowide', sans-serif;
+      font-size: 10px;
+      color: #fde047;
+    }
+    #qa-endless-report .eqa-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    #qa-endless-report .eqa-btn {
+      min-height: 32px;
+      padding: 0 13px;
+      border-radius: 8px;
+      font-family: 'ChakraPetch', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      background: #132245;
+      border: 1.4px solid rgba(56, 189, 248, 0.7);
+      color: #e0f2fe;
+    }
+    #qa-endless-report .eqa-btn:hover { background: #1d3566; }
+    #qa-endless-report .eqa-btn-gold {
+      background: #92400e;
+      border-color: #fde047;
+      color: #fef9c3;
+    }
+    #qa-endless-report .eqa-btn-gold:hover { background: #b45309; }
+    #qa-endless-report .eqa-btn-close {
+      background: #1e293b;
+      border-color: #64748b;
+      color: #f8fafc;
+    }
+    @media (max-width: 440px) {
+      #qa-endless-report .eqa-card { padding: 12px; gap: 8px; }
+      #qa-endless-report .eqa-title { font-size: 13px; }
+      #qa-endless-report .eqa-kpi-val { font-size: 12px; }
+      #qa-endless-report .eqa-wave-row { grid-template-columns: 38px 62px 1fr 48px; gap: 5px; }
+    }
+  </style>
+  <script src="vend/phaser.min.js"></script>
+</head>
+<body>
+  <div id="game-root"></div>
+  <script>
+﻿/* AI Online sign-in + cloud save for Swarms of Surge. One small request about every 20 s at most; the game itself runs on the phone. */
+(function () {
+  var API = 'https://connect-mike.aionline.org.uk', GAME = 'nebula_strike', SAVEKEY = 'nebula_strike_progress_v1', STORE = API + '/store';
+  var PK = 'ad_pending', TK = 'ad_game_token', VK = 'ad_save_ver', TSK = 'ad_save_ts', LK = 'ad_last_sent', NK = 'ad_user_name';
+  var started = false;
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
+  function req(method, path, body, tok) {
+    var h = { 'Content-Type': 'application/json' }; if (tok) h.Authorization = 'Bearer ' + tok;
+    return fetch(API + path, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; });
+    });
+  }
+  function openUrl(u) { try { if (window.Android && Android.openExternal) { Android.openExternal(u); return; } window.open(u, '_blank'); } catch (e) { location.href = u; } }
+  function startGame() {
+    if (started) return; started = true;
+    // Start only while the page is visible and focused (after a first sign-in the app/tab may still be in the background).
+    function boot3d() {
+      var s = document.createElement('script'); s.src = 'dist/bundle.js'; document.body.appendChild(s);
+      addAccountButton();
+      [150, 600, 1500, 3000].forEach(function (ms) { setTimeout(function () { try { window.dispatchEvent(new Event('resize')); } catch (e) {} }, ms); });
+    }
+    function okNow() { return document.visibilityState === 'visible' && (!document.hasFocus || document.hasFocus()); }
+    if (okNow()) { requestAnimationFrame(function () { setTimeout(boot3d, 250); }); }
+    else { var t = setInterval(function () { if (okNow()) { clearInterval(t); requestAnimationFrame(function () { setTimeout(boot3d, 400); }); } }, 200); }
+  }
+
+  // ---------- sign-in screen ----------
+  var gate = document.createElement('div');
+  gate.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 30%,#14234d,#05070f);color:#fff;font-family:system-ui,sans-serif;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px';
+  gate.innerHTML = '<div style="font-size:34px;font-weight:800;letter-spacing:2px">NEBULA STRIKE</div>' +
+    '<div style="opacity:.8;margin:10px 0 26px">Sign in to play. Your progress is saved to your account, so you can continue on any of your devices.</div>' +
+    '<button id="adSignIn" style="font-size:20px;padding:14px 34px;border:0;border-radius:12px;background:#fff;color:#222;font-weight:700">Sign in with Google</button>' +
+    '<div id="adMsg" style="margin-top:18px;min-height:22px;opacity:.85"></div>' +
+    '<button id="adMore" style="margin-top:26px;background:none;border:1px solid #ffffff55;color:#fff;border-radius:10px;padding:10px 22px;font-size:15px">More games from AI Online</button>';
+  function msg(t) { var m = gate.querySelector('#adMsg'); if (m) m.textContent = t; }
+  function showGate() { if (!gate.parentNode) document.body.appendChild(gate); gate.style.display = 'flex'; }
+  function hideGate() { gate.style.display = 'none'; }
+  gate.querySelector('#adMore').onclick = function () { openUrl(STORE); };
+
+  var polling = false, pollTimer = null;
+  function pollCode(code, t0) {
+    if (polling) return; polling = true;
+    var tries = 0;
+    pollTimer = setInterval(function () {
+      tries++; if (tries > 700 || Date.now() - t0 > 28 * 60 * 1000) { clearInterval(pollTimer); polling = false; ls(PK, null); msg('Timed out. Tap Sign in again.'); return; }
+      req('GET', '/api/game-auth/poll?code=' + code).then(function (r) {
+        if (r.body && r.body.ready && r.body.token) { clearInterval(pollTimer); polling = false; ls(PK, null); ls(TK, r.body.token); msg('Signed in!'); afterLogin(); }
+      }).catch(function () {});
+    }, 1500);
+  }
+  function startSignIn() {
+    if (polling) { var pc = null; try { pc = JSON.parse(ls(PK)); } catch (e) {} if (pc) openUrl(API + '/api/game-auth/start?game=' + GAME + '&code=' + pc.code); return; }
+    var a = new Uint8Array(24); (window.crypto || window.msCrypto).getRandomValues(a);
+    var code = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    var now = Date.now(); ls(PK, JSON.stringify({ code: code, t: now }));
+    openUrl(API + '/api/game-auth/start?game=' + GAME + '&code=' + code);
+    msg('Finish signing in in your browser...');
+    pollCode(code, now);
+  }
+  function resumePending() {
+    var pc = null; try { pc = JSON.parse(ls(PK)); } catch (e) {}
+    if (pc && pc.code && Date.now() - pc.t < 28 * 60 * 1000 && !ls(TK)) { msg('Finishing your sign-in...'); pollCode(pc.code, pc.t); }
+  }
+  gate.querySelector('#adSignIn').onclick = startSignIn;
+
+  // ---------- cloud save ----------
+  function localSave() { return ls(SAVEKEY); }
+  function pull(tok, then) {
+    req('GET', '/api/games/' + GAME + '/save', null, tok).then(function (r) {
+      if (r.status === 401) { ls(TK, null); showGate(); msg('Please sign in again.'); return; }
+      var b = r.body || {};
+      if (b.exists && b.data && typeof b.data.schemaVersion === 'number') {
+        var srvT = Date.parse(b.updated_at) || 0, locT = parseInt(ls(TSK) || '0', 10) || 0, loc = localSave();
+        ls(VK, String(b.version));
+        if (!loc || srvT > locT) { var txt = JSON.stringify(b.data); ls(SAVEKEY, txt); ls(LK, txt); ls(TSK, String(srvT)); }
+      } else if (!b.exists) { ls(VK, '0'); }
+      if (then) then();
+    }).catch(function () { if (then) then(); });
+  }
+  var busy = false;
+  function push(force, cb) {
+    var tok = ls(TK), cur = localSave();
+    if (!tok || !cur || busy) { if (cb) cb(false); return; }
+    if (!force && cur === ls(LK)) { if (cb) cb(true); return; }
+    var data; try { data = JSON.parse(cur); } catch (e) { if (cb) cb(false); return; }
+    if (!data || typeof data.schemaVersion !== 'number') { if (cb) cb(false); return; }
+    busy = true;
+    req('PUT', '/api/games/' + GAME + '/save', { data: data, baseVersion: parseInt(ls(VK) || '0', 10) || 0 }, tok).then(function (r) {
+      busy = false;
+      if (r.status === 200 && r.body && r.body.ok) { ls(VK, String(r.body.version)); ls(LK, cur); ls(TSK, String(Date.now())); if (cb) cb(true); }
+      else if (r.status === 401) { ls(TK, null); if (cb) cb(false); }
+      else if (r.status === 409) { req('GET', '/api/games/' + GAME + '/save', null, tok).then(function (g) { if (g.body && g.body.version !== undefined) ls(VK, String(g.body.version)); if (cb) cb(false); }); }
+      else if (cb) cb(false);
+    }).catch(function () { busy = false; if (cb) cb(false); });
+  }
+  function fetchName(tok) {
+    req('GET', '/api/games/me', null, tok).then(function (r) {
+      if (r.status === 401) { ls(TK, null); showGate(); msg('Please sign in again.'); return; }
+      if (r.status === 200 && r.body && r.body.name) ls(NK, String(r.body.name));
+    }).catch(function () {});
+  }
+  function afterLogin() { fetchName(ls(TK)); pull(ls(TK), function () { push(true); hideGate(); startGame(); }); }
+
+  // ---------- account button: logout / switch player ----------
+  function wipeLocal() { [TK, VK, TSK, LK, NK, PK, SAVEKEY].forEach(function (k) { ls(k, null); }); }
+  function signOut(thenSwitch) {
+    push(true, function (ok) {
+      if (!ok && !confirm('Your latest progress could not be uploaded (offline?). Sign out anyway? Unsent progress on this phone will be lost.')) return;
+      wipeLocal();
+      if (thenSwitch) { try { sessionStorage.setItem('ad_switch', '1'); } catch (e) {} }
+      location.reload();
+    });
+  }
+  function addAccountButton() {
+    var b = document.createElement('button');
+    b.textContent = '\u{1F464}';
+    b.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:2147482000;width:34px;height:34px;border-radius:17px;border:1px solid #ffffff55;background:#00000066;color:#fff;font-size:16px;padding:0;opacity:.55';
+    var panel = document.createElement('div');
+    panel.style.cssText = 'position:fixed;left:6px;bottom:46px;z-index:2147482001;display:none;background:#0d1530f2;color:#fff;border:1px solid #ffffff44;border-radius:12px;padding:12px;font-family:system-ui,sans-serif;font-size:14px;min-width:190px';
+    function row(t, fn) { var x = document.createElement('button'); x.textContent = t; x.style.cssText = 'display:block;width:100%;margin-top:8px;padding:9px;border-radius:8px;border:0;background:#1d9bf0;color:#fff;font-size:14px;font-weight:600'; x.onclick = fn; panel.appendChild(x); }
+    var who = document.createElement('div'); who.style.cssText = 'opacity:.85;word-break:break-all'; panel.appendChild(who);
+    row('Switch player', function () { signOut(true); });
+    row('Log out', function () { signOut(false); });
+    b.onclick = function () { who.textContent = 'Signed in as ' + (ls(NK) || 'your account'); panel.style.display = panel.style.display === 'none' ? 'block' : 'none'; };
+    document.body.appendChild(b); document.body.appendChild(panel);
+  }
+
+  // ---------- start ----------
+  function boot() {
+    document.body.appendChild(gate);
+    var tok = ls(TK);
+    if (!tok) {
+      showGate(); resumePending();
+      try { if (sessionStorage.getItem('ad_switch')) { sessionStorage.removeItem('ad_switch'); startSignIn(); } } catch (e) {}
+      return;
+    }
+    fetchName(tok);
+    var done = false, go = function () { if (done) return; done = true; startGame(); };
+    pull(tok, go); setTimeout(go, 3500); // cached sign-in: the game still opens without internet
+  }
+  setInterval(function () { push(false); }, 20000);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) push(false); else if (!ls(TK) && !started) resumePending(); });
+  if (document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
+})();
+
+
+</script>
+</body>
+</html>
