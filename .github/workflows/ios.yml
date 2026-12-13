@@ -11,6 +11,7 @@ jobs:
           - { game: surge,   app: "Swarms of Surge",  bundle: "uk.org.aionline.swarmsofsurge",  version: "1.2" }
           - { game: breaker, app: "Swarm Breaker 3D", bundle: "uk.org.aionline.swarmbreaker3d", version: "2.6" }
           - { game: paint,   app: "Pixel Paint Studio", bundle: "uk.org.aionline.pixelpaintstudio", version: "1.0" }
+          - { game: lexicon, app: "Lexicon Link", bundle: "uk.org.aionline.lexiconlink", version: "1.0" }
     steps:
       - uses: actions/checkout@v4
       - name: Generate Xcode project
