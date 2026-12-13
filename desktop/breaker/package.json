@@ -1,0 +1,44 @@
+{
+    "name":  "swarm-breaker-3d",
+    "productName":  "Swarm Breaker 3D",
+    "version":  "2.6.0",
+    "description":  "Swarm Breaker 3D",
+    "author":  "AI Online",
+    "main":  "main.js",
+    "build":  {
+                  "appId":  "uk.org.aionline.swarmbreaker3d.desktop",
+                  "productName":  "Swarm Breaker 3D",
+                  "asar":  false,
+                  "compression":  "normal",
+                  "files":  [
+                                "main.js",
+                                "preload.js",
+                                "www/**"
+                            ],
+                  "win":  {
+                              "target":  [
+                                             "nsis"
+                                         ],
+                              "signAndEditExecutable":  false
+                          },
+                  "nsis":  {
+                               "oneClick":  true,
+                               "perMachine":  false,
+                               "deleteAppDataOnUninstall":  false
+                           },
+                  "mac":  {
+                              "target":  [
+                                             "dmg",
+                                             "zip"
+                                         ],
+                              "category":  "public.app-category.games"
+                          },
+                  "directories":  {
+                                      "output":  "dist"
+                                  }
+              },
+    "devDependencies":  {
+                            "electron":  "^33.4.11",
+                            "electron-builder":  "^25.1.8"
+                        }
+}

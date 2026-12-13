@@ -1,0 +1,44 @@
+{
+  "name": "pixel-paint-studio",
+  "productName": "Pixel Paint Studio",
+  "version": "1.0.0",
+  "description": "Pixel Paint Studio",
+  "author": "AI Online",
+  "main": "main.js",
+  "build": {
+    "appId": "uk.org.aionline.pixelpaintstudio.desktop",
+    "productName": "Pixel Paint Studio",
+    "asar": false,
+    "compression": "normal",
+    "files": [
+      "main.js",
+      "preload.js",
+      "www/**"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.games"
+    },
+    "directories": {
+      "output": "dist"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  }
+}

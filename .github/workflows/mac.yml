@@ -1,0 +1,27 @@
+name: Mac apps (dmg)
+on: workflow_dispatch
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [surge, breaker, paint]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Build Mac app
+        working-directory: desktop/${{ matrix.game }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+          NODE_ENV: development
+        run: |
+          cp -R ../../www/${{ matrix.game }} www
+          npm install --include=dev
+          npx electron-builder --mac dmg --arm64 --x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-${{ matrix.game }}
+          path: desktop/${{ matrix.game }}/dist/*.dmg

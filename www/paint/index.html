@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="pillowfort:mobile-ready" content="portrait">
+  <title>Pixel Paint Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <!-- ==================== GALLERY / HOME SCREEN ==================== -->
+    <section id="gallery-screen" class="screen active" aria-label="Pixel Paint Studio Gallery">
+      <header class="top-bar gallery-header">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <span class="px p1"></span><span class="px p2"></span>
+            <span class="px p3"></span><span class="px p4"></span>
+          </div>
+          <div class="brand-text">
+            <h1>Pixel Paint Studio</h1>
+            <p class="brand-sub" id="gallery-subtitle">100 unique stages &bull; Tap by number</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="btn-quick-start" class="btn-primary start-cta" type="button">
+            Start Painting
+          </button>
+          <div class="coin-pill" title="Coins">
+            <span class="coin-icon" aria-hidden="true"></span>
+            <span id="gallery-coins" class="coin-count">50</span>
+          </div>
+          <button id="btn-gallery-bot" class="bot-header-btn" type="button" aria-label="Auto-Play Bot panel" aria-expanded="false" title="Auto-Play Bot">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="8" width="18" height="12" rx="3"></rect>
+              <path d="M12 2v6"></path>
+              <circle cx="9" cy="14" r="1.4" fill="currentColor"></circle>
+              <circle cx="15" cy="14" r="1.4" fill="currentColor"></circle>
+            </svg>
+            <span class="bot-btn-label">Auto Bot</span>
+          </button>
+          <button id="btn-gallery-audio" class="icon-circle-btn" type="button" aria-label="Audio settings" aria-haspopup="dialog" aria-expanded="false" title="Audio Settings">
+            <svg class="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg class="icon-sound-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <nav class="category-bar" id="category-bar" aria-label="Artwork categories"></nav>
+
+      <div class="gallery-filter-bar" id="gallery-filter-bar" aria-label="Search and filter stages">
+        <div class="gallery-search-wrap">
+          <svg class="gallery-search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="gallery-search" class="gallery-search-input" type="search" placeholder="Search 100 stages..." aria-label="Search stages" autocomplete="off">
+          <button id="btn-search-clear" class="gallery-search-clear hidden" type="button" aria-label="Clear search">&times;</button>
+        </div>
+        <div class="gallery-status-group" role="radiogroup" aria-label="Filter by completion">
+          <button class="status-pill active" type="button" data-status="all" role="radio" aria-checked="true">All</button>
+          <button class="status-pill" type="button" data-status="todo" role="radio" aria-checked="false">To Color</button>
+          <button class="status-pill" type="button" data-status="done" role="radio" aria-checked="false">Done</button>
+        </div>
+        <span id="gallery-progress-pill" class="gallery-progress-pill">0 / 100 Done</span>
+      </div>
+
+      <main class="gallery-scroll" id="gallery-content"></main>
+    </section>
+
+    <!-- ==================== COLORING CANVAS SCREEN ==================== -->
+    <section id="editor-screen" class="screen" aria-label="Coloring Canvas">
+      <header class="top-bar editor-header">
+        <div class="editor-left">
+          <button id="btn-back" class="icon-circle-btn" type="button" aria-label="Back to Gallery" title="Back to Gallery">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <div class="editor-title-wrap">
+            <div class="editor-title-row">
+              <div class="editor-title-left">
+                <span id="editor-daily-badge" class="editor-daily-badge hidden">★ DAILY</span>
+                <span id="editor-title" class="editor-title">Rainbow Heart</span>
+              </div>
+              <span id="editor-pct" class="editor-pct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="editor-progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="editor-right">
+          <button id="btn-sparkle-toggle" class="sparkle-switch on" type="button" role="switch" aria-checked="true" aria-label="Toggle sparkle effects" title="Sparkle &amp; Pop Effects">
+            <span class="sparkle-knob">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                <path d="M12 2l2.2 6.2L20.5 10.5l-6.3 2.3L12 19l-2.2-6.2L3.5 10.5l6.3-2.3L12 2z"></path>
+                <path d="M19 15l1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1 1-2.8z" opacity="0.7"></path>
+              </svg>
+            </span>
+          </button>
+
+          <div class="coin-pill" title="Coins">
+            <span class="coin-icon" aria-hidden="true"></span>
+            <span id="editor-coins" class="coin-count">50</span>
+          </div>
+
+          <button id="btn-editor-bot" class="bot-header-btn" type="button" aria-label="Auto-Play Bot panel" aria-expanded="false" title="Auto-Play Bot">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="8" width="18" height="12" rx="3"></rect>
+              <path d="M12 2v6"></path>
+              <circle cx="9" cy="14" r="1.4" fill="currentColor"></circle>
+              <circle cx="15" cy="14" r="1.4" fill="currentColor"></circle>
+            </svg>
+            <span class="bot-btn-label">Auto Bot</span>
+          </button>
+
+          <button id="btn-editor-audio" class="icon-circle-btn" type="button" aria-label="Audio settings" aria-haspopup="dialog" aria-expanded="false" title="Audio Settings">
+            <svg class="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg class="icon-sound-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="canvas-stage">
+        <canvas id="paint-canvas"></canvas>
+
+        <!-- Subtle floating helper pill when placing stickers -->
+        <div id="sticker-tip-pill" class="sticker-tip-pill hidden" role="status">
+          <span class="sticker-tip-text">Tap artwork to stamp &bull; Drag to move</span>
+          <button id="btn-clear-stickers" class="sticker-clear-btn hidden" type="button" title="Remove all stickers">Clear All</button>
+        </div>
+
+        <!-- Floating Hint Button (bottom-left above toolbar while painting) -->
+        <button id="btn-hint" class="floating-hint-btn" type="button" aria-label="Hint: softly highlight remaining pixels for selected color" title="Highlight Remaining Pixels (H)">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18h6"></path>
+            <path d="M10 22h4"></path>
+            <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"></path>
+          </svg>
+          <span class="hint-label">Hint</span>
+        </button>
+
+        <!-- Floating Completed Artwork Actions (bottom-left on completed artworks) -->
+        <div id="completed-floating-bar" class="completed-floating-bar hidden" aria-label="Completed artwork actions">
+          <button id="btn-customize" class="floating-customize-btn" type="button" aria-label="Remix colors and stickers" title="Remix Palettes &amp; Stickers">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="13.5" cy="6.5" r="1.5" fill="currentColor"></circle>
+              <circle cx="17.5" cy="10.5" r="1.5" fill="currentColor"></circle>
+              <circle cx="8.5" cy="7.5" r="1.5" fill="currentColor"></circle>
+              <circle cx="6.5" cy="12.5" r="1.5" fill="currentColor"></circle>
+              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c3.31 0 6-2.69 6-6 0-4.96-4.49-9-10-9z"></path>
+            </svg>
+            <span class="customize-btn-label">Remix</span>
+          </button>
+          <button id="btn-editor-share" class="floating-action-btn floating-share-btn" type="button" aria-label="Share framed photo" title="Share Framed Photo">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            <span class="customize-btn-label">Share</span>
+          </button>
+          <button id="btn-editor-replay" class="floating-action-btn floating-replay-btn" type="button" aria-label="Watch time-lapse replay" title="Watch Time-Lapse Replay">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span class="customize-btn-label">Replay</span>
+          </button>
+          <button id="btn-editor-showcase" class="floating-action-btn floating-showcase-btn" type="button" aria-label="Share to Community Showcase" title="Share to Community Showcase">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"></path>
+            </svg>
+            <span class="customize-btn-label">Showcase</span>
+          </button>
+        </div>
+
+        <!-- Compact Floating Color Palette Drawer (top-right, collapsible for zoomed-in painting) -->
+        <div id="floating-palette-drawer" class="floating-palette-drawer" aria-label="Quick color palette drawer">
+          <button id="btn-palette-drawer-toggle" class="palette-drawer-toggle" type="button" aria-expanded="false" aria-controls="palette-drawer-panel" title="Quick Color Drawer (P)">
+            <span id="drawer-active-dot" class="drawer-active-dot">1</span>
+            <span class="drawer-toggle-label">Colors</span>
+            <svg class="drawer-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div id="palette-drawer-panel" class="palette-drawer-panel hidden" role="radiogroup" aria-label="Quick color swatches"></div>
+        </div>
+
+        <!-- Floating Zoom Controls (bottom-right above toolbar) -->
+        <div class="floating-zoom-capsule" aria-label="Zoom controls">
+          <button id="btn-zoom-in" class="zoom-btn" type="button" aria-label="Zoom in" title="Zoom In (+)">+</button>
+          <button id="btn-zoom-reset" class="zoom-btn zoom-reset" type="button" aria-label="Reset zoom" title="Reset Zoom (0)">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <polyline points="3 3 3 8 8 8"></polyline>
+            </svg>
+          </button>
+          <button id="btn-zoom-out" class="zoom-btn" type="button" aria-label="Zoom out" title="Zoom Out (-)">−</button>
+        </div>
+      </div>
+
+      <!-- Bottom Studio Toolbar (Paint Mode) -->
+      <footer id="paint-toolbar" class="bottom-toolbar" aria-label="Painting tools and color palette">
+        <div class="tool-group">
+          <button id="tool-brush" class="tool-btn active" type="button" aria-label="Brush tool" title="Brush (B)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18.37 2.63L14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"></path>
+              <path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"></path>
+            </svg>
+          </button>
+          <button id="tool-bucket" class="tool-btn" type="button" aria-label="Paint bucket flood fill" title="Paint Bucket (F)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 11l-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"></path>
+              <path d="M5 2l5 5"></path>
+              <path d="M2 13h15"></path>
+              <path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"></path>
+            </svg>
+          </button>
+          <button id="tool-eraser" class="tool-btn" type="button" aria-label="Eraser tool" title="Eraser (E)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.8 2.4c.8-.8 2-.8 2.8 0l5 5c.8.8.8 2 0 2.8L12 20"></path>
+              <path d="M6 11l7 7"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="toolbar-divider" aria-hidden="true"></div>
+
+        <div id="palette-strip" class="palette-strip" role="radiogroup" aria-label="Color palette"></div>
+      </footer>
+
+      <!-- Bottom Customize Toolbar (Palettes & Stickers for Completed Artworks) -->
+      <footer id="customize-toolbar" class="bottom-toolbar customize-toolbar hidden" aria-label="Custom palettes and decorative stickers">
+        <div class="customize-tabs" role="tablist" aria-label="Customize mode">
+          <button id="tab-palettes" class="customize-tab active" type="button" role="tab" aria-selected="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="13.5" cy="6.5" r="1.4" fill="currentColor"></circle>
+              <circle cx="17.5" cy="10.5" r="1.4" fill="currentColor"></circle>
+              <circle cx="8.5" cy="7.5" r="1.4" fill="currentColor"></circle>
+              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c3.31 0 6-2.69 6-6 0-4.96-4.49-9-10-9z"></path>
+            </svg>
+            <span>Palettes</span>
+          </button>
+          <button id="tab-stickers" class="customize-tab" type="button" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            <span>Stickers</span>
+          </button>
+          <button id="tab-freeform" class="customize-tab" type="button" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18.37 2.63L14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"></path>
+              <path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"></path>
+            </svg>
+            <span>Freeform</span>
+          </button>
+        </div>
+
+        <div class="toolbar-divider" aria-hidden="true"></div>
+
+        <div id="customize-strip" class="customize-strip" aria-label="Customization options"></div>
+
+        <div class="customize-end-actions">
+          <button id="btn-customize-share" class="customize-icon-btn share" type="button" aria-label="Share framed photo" title="Share Framed Photo">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+          </button>
+          <button id="btn-customize-replay" class="customize-icon-btn replay" type="button" aria-label="Watch time-lapse replay" title="Watch Time-Lapse Replay">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+          </button>
+          <button id="btn-customize-done" class="customize-done-btn" type="button" title="Finish Customizing">Done</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== AUDIO & HAPTICS SETTINGS POPOVER ==================== -->
+    <div id="audio-popover" class="audio-popover hidden" role="dialog" aria-label="Studio Settings">
+      <div class="audio-popover-header">
+        <span class="audio-popover-title">Audio &amp; Haptics</span>
+        <button id="btn-audio-close" class="audio-close-btn" type="button" aria-label="Close studio settings">&times;</button>
+      </div>
+      <div class="audio-toggle-list">
+        <div class="audio-toggle-row">
+          <div class="audio-toggle-info">
+            <span class="audio-toggle-label">Sound Effects</span>
+            <span class="audio-toggle-desc">Pops, chimes &amp; fanfare</span>
+          </div>
+          <button id="toggle-sfx" class="pill-switch on" type="button" role="switch" aria-checked="true" aria-label="Toggle sound effects">
+            <span class="pill-switch-knob"></span>
+          </button>
+        </div>
+        <div class="audio-toggle-row">
+          <div class="audio-toggle-info">
+            <span class="audio-toggle-label">Background Audio</span>
+            <span class="audio-toggle-desc">Music &amp; soothing ambience</span>
+          </div>
+          <button id="toggle-bgm" class="pill-switch on" type="button" role="switch" aria-checked="true" aria-label="Toggle background audio">
+            <span class="pill-switch-knob"></span>
+          </button>
+        </div>
+        <div class="audio-toggle-row">
+          <div class="audio-toggle-info">
+            <span class="audio-toggle-label">Haptic Vibration</span>
+            <span class="audio-toggle-desc">Tactile taps &amp; celebrations</span>
+          </div>
+          <button id="toggle-haptics" class="pill-switch on" type="button" role="switch" aria-checked="true" aria-label="Toggle haptic vibration">
+            <span class="pill-switch-knob"></span>
+          </button>
+        </div>
+      </div>
+      <div class="audio-tracks-section">
+        <div class="audio-tracks-heading">Music &amp; Ambient Sounds</div>
+        <div id="bgm-track-list" class="bgm-track-list" role="radiogroup" aria-label="Background music and ambient tracks"></div>
+      </div>
+    </div>
+
+    <!-- ==================== COMPLETION CELEBRATION MODAL ==================== -->
+    <div id="complete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+      <div id="modal-card" class="modal-card">
+        <div id="modal-ribbon" class="modal-ribbon">MASTERPIECE!</div>
+        <h2 id="modal-heading">Picture Complete!</h2>
+        <p id="modal-subtitle" class="modal-subtitle">Rainbow Heart</p>
+        <div class="modal-preview-frame">
+          <canvas id="modal-preview-canvas" width="160" height="160"></canvas>
+        </div>
+        <div id="modal-reward-badge" class="modal-reward-badge">
+          <span class="coin-icon" aria-hidden="true"></span>
+          <span id="modal-reward-text">+30 Coins</span>
+        </div>
+        <button id="modal-sticker-unlock" class="modal-sticker-unlock hidden" type="button" aria-label="Try newly unlocked sticker in Remix studio"></button>
+        <button id="btn-modal-customize" class="btn-customize-modal" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="13.5" cy="6.5" r="1.4" fill="currentColor"></circle>
+            <circle cx="17.5" cy="10.5" r="1.4" fill="currentColor"></circle>
+            <circle cx="8.5" cy="7.5" r="1.4" fill="currentColor"></circle>
+            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c3.31 0 6-2.69 6-6 0-4.96-4.49-9-10-9z"></path>
+          </svg>
+          <span>Remix Colors &amp; Stickers</span>
+        </button>
+        <div class="modal-feature-row">
+          <button id="btn-modal-share" class="btn-feature-pill share" type="button">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            <span>Share Photo</span>
+          </button>
+          <button id="btn-modal-replay" class="btn-feature-pill replay" type="button">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span>Watch Replay</span>
+          </button>
+        </div>
+        <button id="btn-modal-showcase" class="btn-showcase-modal" type="button">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"></path>
+          </svg>
+          <span>Share to Showcase</span>
+        </button>
+        <div class="modal-actions">
+          <button id="btn-modal-admire" class="btn-secondary" type="button">Admire Art</button>
+          <button id="btn-modal-gallery" class="btn-primary" type="button">Back to Gallery</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SOCIAL PHOTO STUDIO MODAL ==================== -->
+    <div id="photo-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="photo-modal-heading">
+      <div class="modal-card photo-modal-card">
+        <div class="photo-modal-header">
+          <div>
+            <span class="photo-modal-kicker">PHOTO STUDIO</span>
+            <h2 id="photo-modal-heading">Frame &amp; Share</h2>
+          </div>
+          <button id="btn-photo-close" class="audio-close-btn" type="button" aria-label="Close photo studio">&times;</button>
+        </div>
+
+        <div class="photo-preview-stage">
+          <canvas id="photo-preview-canvas" width="540" height="658"></canvas>
+        </div>
+
+        <div class="photo-frame-picker" id="photo-frame-picker" role="radiogroup" aria-label="Photo frame styles"></div>
+
+        <div class="photo-options-row">
+          <div class="photo-toggle-group">
+            <span class="photo-option-label">Title &amp; Studio Stamp</span>
+            <button id="toggle-photo-stamp" class="pill-switch on" type="button" role="switch" aria-checked="true" aria-label="Toggle artwork title and studio stamp">
+              <span class="pill-switch-knob"></span>
+            </button>
+          </div>
+          <div id="photo-caption-wrap" class="photo-caption-wrap">
+            <input id="photo-caption-input" class="photo-caption-input" type="text" maxlength="28" placeholder="Artwork caption..." aria-label="Photo caption">
+          </div>
+        </div>
+
+        <div class="modal-actions photo-modal-actions">
+          <button id="btn-photo-cancel" class="btn-secondary" type="button">Close</button>
+          <button id="btn-photo-showcase" class="btn-secondary photo-showcase-btn" type="button">Share to Showcase</button>
+          <button id="btn-photo-download" class="btn-primary photo-download-btn" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Download PNG</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TIME-LAPSE REPLAY MODAL ==================== -->
+    <div id="timelapse-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="timelapse-modal-heading">
+      <div class="modal-card timelapse-modal-card">
+        <div class="photo-modal-header">
+          <div>
+            <span class="photo-modal-kicker replay">TIME-LAPSE REPLAY</span>
+            <h2 id="timelapse-modal-heading">Rainbow Heart</h2>
+          </div>
+          <button id="btn-timelapse-close" class="audio-close-btn" type="button" aria-label="Close time-lapse replay">&times;</button>
+        </div>
+
+        <div class="timelapse-stage">
+          <canvas id="timelapse-canvas" width="480" height="480"></canvas>
+        </div>
+
+        <div class="timelapse-scrubber-row">
+          <input id="timelapse-scrubber" class="timelapse-scrubber" type="range" min="0" max="100" value="0" aria-label="Replay progress">
+          <span id="timelapse-pct" class="timelapse-pct">0%</span>
+        </div>
+
+        <div class="timelapse-controls">
+          <div class="timelapse-transport">
+            <button id="btn-timelapse-play" class="btn-primary timelapse-play-btn" type="button" aria-label="Play or pause replay">
+              <span id="timelapse-play-label">Pause</span>
+            </button>
+            <button id="btn-timelapse-restart" class="btn-secondary timelapse-restart-btn" type="button" aria-label="Restart replay" title="Restart">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                <polyline points="3 3 3 8 8 8"></polyline>
+              </svg>
+            </button>
+          </div>
+          <div class="timelapse-speed-group" role="radiogroup" aria-label="Replay speed">
+            <button class="speed-pill active" type="button" data-speed="1" role="radio" aria-checked="true">1x</button>
+            <button class="speed-pill" type="button" data-speed="2" role="radio" aria-checked="false">2x</button>
+            <button class="speed-pill" type="button" data-speed="4" role="radio" aria-checked="false">4x</button>
+          </div>
+        </div>
+
+        <div class="timelapse-export-bar">
+          <div class="timelapse-format-group" role="radiogroup" aria-label="Export format">
+            <button class="format-pill active" type="button" data-format="gif" role="radio" aria-checked="true">GIF</button>
+            <button class="format-pill" type="button" data-format="webm" role="radio" aria-checked="false">WebM</button>
+          </div>
+          <button id="btn-timelapse-export" class="btn-primary timelapse-export-btn" type="button">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span id="timelapse-export-label">Export Replay</span>
+          </button>
+        </div>
+
+        <div id="timelapse-export-progress" class="timelapse-export-progress hidden" role="status" aria-live="polite">
+          <div class="timelapse-export-progress-head">
+            <span id="timelapse-export-status-text">Exporting replay...</span>
+            <span id="timelapse-export-pct">0%</span>
+          </div>
+          <div class="timelapse-export-bar-track">
+            <div id="timelapse-export-bar-fill" class="timelapse-export-bar-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== COMMUNITY SHOWCASE DETAIL MODAL ==================== -->
+    <div id="showcase-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="showcase-modal-heading">
+      <div class="modal-card showcase-modal-card">
+        <div class="photo-modal-header">
+          <div>
+            <span class="photo-modal-kicker showcase">COMMUNITY SHOWCASE</span>
+            <h2 id="showcase-modal-heading">Cotton Candy Heart</h2>
+          </div>
+          <button id="btn-showcase-close" class="audio-close-btn" type="button" aria-label="Close showcase artwork">&times;</button>
+        </div>
+
+        <div class="showcase-detail-meta">
+          <span id="showcase-detail-author" class="showcase-author-chip">@MochiPixels</span>
+          <div id="showcase-detail-badges" class="showcase-badges-row"></div>
+        </div>
+
+        <div class="showcase-detail-stage">
+          <canvas id="showcase-detail-canvas" width="420" height="420"></canvas>
+        </div>
+
+        <p id="showcase-detail-note" class="showcase-detail-note"></p>
+
+        <div class="showcase-detail-actions">
+          <button id="btn-showcase-like" class="btn-secondary showcase-like-btn" type="button" aria-pressed="false">
+            <span class="heart-glyph" aria-hidden="true">&#9829;</span>
+            <span id="showcase-detail-likes">128</span>
+          </button>
+          <button id="btn-showcase-photo" class="btn-feature-pill share" type="button">
+            <span>Photo Studio</span>
+          </button>
+          <button id="btn-showcase-replay" class="btn-feature-pill replay" type="button">
+            <span>Replay &amp; Export</span>
+          </button>
+        </div>
+
+        <div class="modal-actions showcase-footer-actions">
+          <button id="btn-showcase-delete" class="btn-danger-soft hidden" type="button">Remove Post</button>
+          <button id="btn-showcase-paint" class="btn-secondary" type="button">Color Template</button>
+          <button id="btn-showcase-done" class="btn-primary" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SHARE TO SHOWCASE MODAL ==================== -->
+    <div id="share-showcase-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="share-showcase-heading">
+      <div class="modal-card share-showcase-card">
+        <div class="photo-modal-header">
+          <div>
+            <span class="photo-modal-kicker showcase">LOCAL COMMUNITY SHOWCASE</span>
+            <h2 id="share-showcase-heading">Share Your Artwork</h2>
+          </div>
+          <button id="btn-share-showcase-close" class="audio-close-btn" type="button" aria-label="Close share dialog">&times;</button>
+        </div>
+
+        <div class="share-showcase-preview">
+          <canvas id="share-showcase-canvas" width="180" height="180"></canvas>
+        </div>
+
+        <div class="share-showcase-form">
+          <label class="share-field">
+            <span class="share-field-label">Artwork Title</span>
+            <input id="share-showcase-title" class="photo-caption-input" type="text" maxlength="32" placeholder="My Pixel Masterpiece">
+          </label>
+          <label class="share-field">
+            <span class="share-field-label">Artist Handle</span>
+            <input id="share-showcase-author" class="photo-caption-input" type="text" maxlength="22" placeholder="@StudioArtist">
+          </label>
+          <label class="share-field">
+            <span class="share-field-label">Short Note (optional)</span>
+            <input id="share-showcase-note" class="photo-caption-input" type="text" maxlength="72" placeholder="Custom palette &amp; stickers...">
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-share-showcase-cancel" class="btn-secondary" type="button">Cancel</button>
+          <button id="btn-share-showcase-submit" class="btn-primary" type="button">Publish to Showcase</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== FLOATING AUTO-PLAY BOT PANEL ==================== -->
+    <aside id="autobot-panel" class="autobot-panel hidden" role="dialog" aria-label="Auto-Play Bot Controls and Logs">
+      <div class="autobot-header">
+        <div class="autobot-title-row">
+          <span id="autobot-status-dot" class="autobot-status-dot"></span>
+          <span class="autobot-title">Auto-Play Bot</span>
+          <span id="autobot-status-badge" class="autobot-status-badge">Idle</span>
+        </div>
+        <button id="btn-autobot-close" class="audio-close-btn" type="button" aria-label="Close Auto-Play Bot panel">&times;</button>
+      </div>
+
+      <div class="autobot-controls-row">
+        <button id="btn-autobot-toggle" class="btn-primary autobot-start-btn" type="button">Finish All Stages</button>
+        <div class="autobot-pill-group" role="radiogroup" aria-label="Auto-Play scope">
+          <button class="bot-mode-pill active" type="button" data-bot-mode="gallery" role="radio" aria-checked="true">All Stages</button>
+          <button class="bot-mode-pill" type="button" data-bot-mode="stage" role="radio" aria-checked="false">1 Stage</button>
+        </div>
+        <div class="autobot-pill-group" role="radiogroup" aria-label="Auto-Play speed">
+          <button class="bot-speed-pill" type="button" data-bot-speed="normal" role="radio" aria-checked="false">1x</button>
+          <button class="bot-speed-pill" type="button" data-bot-speed="fast" role="radio" aria-checked="false">2x</button>
+          <button class="bot-speed-pill active" type="button" data-bot-speed="turbo" role="radio" aria-checked="true">4x</button>
+          <button class="bot-speed-pill" type="button" data-bot-speed="max" role="radio" aria-checked="false">Max</button>
+        </div>
+      </div>
+
+      <div class="autobot-progress-wrap" id="autobot-progress-wrap">
+        <div class="autobot-progress-head">
+          <span id="autobot-progress-label">Full Game Progress</span>
+          <span id="autobot-progress-count">0 / 101</span>
+        </div>
+        <div class="autobot-progress-track">
+          <div id="autobot-progress-fill" class="autobot-progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="autobot-stats-grid">
+        <div class="autobot-stat">
+          <span class="autobot-stat-val" id="bot-stat-stages">0</span>
+          <span class="autobot-stat-lbl">Stages</span>
+        </div>
+        <div class="autobot-stat">
+          <span class="autobot-stat-val" id="bot-stat-cells">0</span>
+          <span class="autobot-stat-lbl">Cells</span>
+        </div>
+        <div class="autobot-stat">
+          <span class="autobot-stat-val" id="bot-stat-issues">0</span>
+          <span class="autobot-stat-lbl">Issues</span>
+        </div>
+        <div class="autobot-stat">
+          <span class="autobot-stat-val" id="bot-stat-shots">0</span>
+          <span class="autobot-stat-lbl">Shots</span>
+        </div>
+      </div>
+
+      <div class="autobot-log-wrap">
+        <div class="autobot-section-head">
+          <span>Activity &amp; Difficulty Log</span>
+          <button id="btn-autobot-clear" class="autobot-mini-link" type="button">Clear</button>
+        </div>
+        <div id="autobot-log-list" class="autobot-log-list">
+          <div class="autobot-log-empty">Start the bot to watch it paint and log progress.</div>
+        </div>
+      </div>
+
+      <div id="autobot-shots-section" class="autobot-shots-section hidden">
+        <div class="autobot-section-head">
+          <span>Captured Screenshots</span>
+          <button id="btn-autobot-dl-shots" class="autobot-mini-link" type="button">Download All</button>
+        </div>
+        <div id="autobot-shots-strip" class="autobot-shots-strip"></div>
+      </div>
+
+      <div class="autobot-export-row">
+        <button id="btn-autobot-dl-json" class="btn-secondary autobot-dl-btn" type="button">Download JSON</button>
+        <button id="btn-autobot-dl-txt" class="btn-secondary autobot-dl-btn" type="button">Download TXT</button>
+      </div>
+    </aside>
+
+    <!-- Global floating feedback toast (unlocks, photo saved, insufficient coins, etc.) -->
+    <div id="studio-toast" class="studio-toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Full-screen celebratory confetti layer -->
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+  </div>
+
+  <script>
+﻿/* AI Online sign-in + cloud save for Swarms of Surge. One small request about every 20 s at most; the game itself runs on the phone. */
+(function () {
+  var API = 'https://connect-mike.aionline.org.uk', GAME = 'pixel_paint', SAVEKEY = 'pixel_paint_studio_save_v1', STORE = API + '/store';
+  var PK = 'ad_pending', TK = 'ad_game_token', VK = 'ad_save_ver', TSK = 'ad_save_ts', LK = 'ad_last_sent', NK = 'ad_user_name';
+  var started = false;
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
+  function req(method, path, body, tok) {
+    var h = { 'Content-Type': 'application/json' }; if (tok) h.Authorization = 'Bearer ' + tok;
+    return fetch(API + path, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; });
+    });
+  }
+  function openUrl(u) { try { if (window.Android && Android.openExternal) { Android.openExternal(u); return; } window.open(u, '_blank'); } catch (e) { location.href = u; } }
+  function startGame() {
+    if (started) return; started = true;
+    // Start only while the page is visible and focused (after a first sign-in the app/tab may still be in the background).
+    function boot3d() {
+      var s = document.createElement('script'); s.src = 'dist/bundle.js'; document.body.appendChild(s);
+      addAccountButton();
+      // AdMob interstitial every time a stage is completed (Android app only; other platforms skip it)
+      try {
+        var cm = document.getElementById('complete-modal'), last = cm && !cm.classList.contains('hidden');
+        if (cm) new MutationObserver(function () {
+          var vis = !cm.classList.contains('hidden');
+          if (vis && !last) setTimeout(function () { try { if (window.Android && Android.showInterstitial) Android.showInterstitial('stage_cleared', ''); } catch (e) {} }, 1500);
+          last = vis;
+        }).observe(cm, { attributes: true, attributeFilter: ['class'] });
+      } catch (e) {}
+      [150, 600, 1500, 3000].forEach(function (ms) { setTimeout(function () { try { window.dispatchEvent(new Event('resize')); } catch (e) {} }, ms); });
+    }
+    function okNow() { return document.visibilityState === 'visible' && (!document.hasFocus || document.hasFocus()); }
+    if (okNow()) { requestAnimationFrame(function () { setTimeout(boot3d, 250); }); }
+    else { var t = setInterval(function () { if (okNow()) { clearInterval(t); requestAnimationFrame(function () { setTimeout(boot3d, 400); }); } }, 200); }
+  }
+
+  // ---------- sign-in screen ----------
+  var gate = document.createElement('div');
+  gate.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 30%,#14234d,#05070f);color:#fff;font-family:system-ui,sans-serif;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px';
+  gate.innerHTML = '<div style="font-size:34px;font-weight:800;letter-spacing:2px">PIXEL PAINT STUDIO</div>' +
+    '<div style="opacity:.8;margin:10px 0 26px">Sign in to play. Your progress is saved to your account, so you can continue on any of your devices.</div>' +
+    '<button id="adSignIn" style="font-size:20px;padding:14px 34px;border:0;border-radius:12px;background:#fff;color:#222;font-weight:700">Sign in with Google</button>' +
+    '<div id="adMsg" style="margin-top:18px;min-height:22px;opacity:.85"></div>' +
+    '<button id="adMore" style="margin-top:26px;background:none;border:1px solid #ffffff55;color:#fff;border-radius:10px;padding:10px 22px;font-size:15px">More games from AI Online</button>';
+  function msg(t) { var m = gate.querySelector('#adMsg'); if (m) m.textContent = t; }
+  function showGate() { if (!gate.parentNode) document.body.appendChild(gate); gate.style.display = 'flex'; }
+  function hideGate() { gate.style.display = 'none'; }
+  gate.querySelector('#adMore').onclick = function () { openUrl(STORE); };
+
+  var polling = false, pollTimer = null;
+  function pollCode(code, t0) {
+    if (polling) return; polling = true;
+    var tries = 0;
+    pollTimer = setInterval(function () {
+      tries++; if (tries > 700 || Date.now() - t0 > 28 * 60 * 1000) { clearInterval(pollTimer); polling = false; ls(PK, null); msg('Timed out. Tap Sign in again.'); return; }
+      req('GET', '/api/game-auth/poll?code=' + code).then(function (r) {
+        if (r.body && r.body.ready && r.body.token) { clearInterval(pollTimer); polling = false; ls(PK, null); ls(TK, r.body.token); msg('Signed in!'); afterLogin(); }
+      }).catch(function () {});
+    }, 1500);
+  }
+  function startSignIn() {
+    if (polling) { var pc = null; try { pc = JSON.parse(ls(PK)); } catch (e) {} if (pc) openUrl(API + '/api/game-auth/start?game=' + GAME + '&code=' + pc.code); return; }
+    var a = new Uint8Array(24); (window.crypto || window.msCrypto).getRandomValues(a);
+    var code = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    var now = Date.now(); ls(PK, JSON.stringify({ code: code, t: now }));
+    openUrl(API + '/api/game-auth/start?game=' + GAME + '&code=' + code);
+    msg('Finish signing in in your browser...');
+    pollCode(code, now);
+  }
+  function resumePending() {
+    var pc = null; try { pc = JSON.parse(ls(PK)); } catch (e) {}
+    if (pc && pc.code && Date.now() - pc.t < 28 * 60 * 1000 && !ls(TK)) { msg('Finishing your sign-in...'); pollCode(pc.code, pc.t); }
+  }
+  gate.querySelector('#adSignIn').onclick = startSignIn;
+
+  // ---------- cloud save ----------
+  function localSave() { return ls(SAVEKEY); }
+  function pull(tok, then) {
+    req('GET', '/api/games/' + GAME + '/save', null, tok).then(function (r) {
+      if (r.status === 401) { ls(TK, null); showGate(); msg('Please sign in again.'); return; }
+      var b = r.body || {};
+      if (b.exists && b.data && typeof b.data.schemaVersion === 'number') {
+        var srvT = Date.parse(b.updated_at) || 0, locT = parseInt(ls(TSK) || '0', 10) || 0, loc = localSave();
+        ls(VK, String(b.version));
+        if (!loc || srvT > locT) { var txt = JSON.stringify(b.data); ls(SAVEKEY, txt); ls(LK, txt); ls(TSK, String(srvT)); }
+      } else if (!b.exists) { ls(VK, '0'); }
+      if (then) then();
+    }).catch(function () { if (then) then(); });
+  }
+  var busy = false;
+  function push(force, cb) {
+    var tok = ls(TK), cur = localSave();
+    if (!tok || !cur || busy) { if (cb) cb(false); return; }
+    if (!force && cur === ls(LK)) { if (cb) cb(true); return; }
+    var data; try { data = JSON.parse(cur); } catch (e) { if (cb) cb(false); return; }
+    if (!data || typeof data.schemaVersion !== 'number') { if (cb) cb(false); return; }
+    busy = true;
+    req('PUT', '/api/games/' + GAME + '/save', { data: data, baseVersion: parseInt(ls(VK) || '0', 10) || 0 }, tok).then(function (r) {
+      busy = false;
+      if (r.status === 200 && r.body && r.body.ok) { ls(VK, String(r.body.version)); ls(LK, cur); ls(TSK, String(Date.now())); if (cb) cb(true); }
+      else if (r.status === 401) { ls(TK, null); if (cb) cb(false); }
+      else if (r.status === 409) { req('GET', '/api/games/' + GAME + '/save', null, tok).then(function (g) { if (g.body && g.body.version !== undefined) ls(VK, String(g.body.version)); if (cb) cb(false); }); }
+      else if (cb) cb(false);
+    }).catch(function () { busy = false; if (cb) cb(false); });
+  }
+  function fetchName(tok) {
+    req('GET', '/api/games/me', null, tok).then(function (r) {
+      if (r.status === 401) { ls(TK, null); showGate(); msg('Please sign in again.'); return; }
+      if (r.status === 200 && r.body && r.body.name) ls(NK, String(r.body.name));
+    }).catch(function () {});
+  }
+  function afterLogin() { fetchName(ls(TK)); pull(ls(TK), function () { push(true); hideGate(); startGame(); }); }
+
+  // ---------- account button: logout / switch player ----------
+  function wipeLocal() { [TK, VK, TSK, LK, NK, PK, SAVEKEY].forEach(function (k) { ls(k, null); }); }
+  function signOut(thenSwitch) {
+    push(true, function (ok) {
+      if (!ok && !confirm('Your latest progress could not be uploaded (offline?). Sign out anyway? Unsent progress on this phone will be lost.')) return;
+      wipeLocal();
+      if (thenSwitch) { try { sessionStorage.setItem('ad_switch', '1'); } catch (e) {} }
+      location.reload();
+    });
+  }
+  function addAccountButton() {
+    var b = document.createElement('button');
+    b.textContent = '\u{1F464}';
+    b.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:2147482000;width:34px;height:34px;border-radius:17px;border:1px solid #ffffff55;background:#00000066;color:#fff;font-size:16px;padding:0;opacity:.55';
+    var panel = document.createElement('div');
+    panel.style.cssText = 'position:fixed;left:6px;bottom:46px;z-index:2147482001;display:none;background:#0d1530f2;color:#fff;border:1px solid #ffffff44;border-radius:12px;padding:12px;font-family:system-ui,sans-serif;font-size:14px;min-width:190px';
+    function row(t, fn) { var x = document.createElement('button'); x.textContent = t; x.style.cssText = 'display:block;width:100%;margin-top:8px;padding:9px;border-radius:8px;border:0;background:#1d9bf0;color:#fff;font-size:14px;font-weight:600'; x.onclick = fn; panel.appendChild(x); }
+    var who = document.createElement('div'); who.style.cssText = 'opacity:.85;word-break:break-all'; panel.appendChild(who);
+    row('Switch player', function () { signOut(true); });
+    row('Log out', function () { signOut(false); });
+    b.onclick = function () { who.textContent = 'Signed in as ' + (ls(NK) || 'your account'); panel.style.display = panel.style.display === 'none' ? 'block' : 'none'; };
+    document.body.appendChild(b); document.body.appendChild(panel);
+  }
+
+  // ---------- start ----------
+  function boot() {
+    document.body.appendChild(gate);
+    var tok = ls(TK);
+    if (!tok) {
+      showGate(); resumePending();
+      try { if (sessionStorage.getItem('ad_switch')) { sessionStorage.removeItem('ad_switch'); startSignIn(); } } catch (e) {}
+      return;
+    }
+    fetchName(tok);
+    var done = false, go = function () { if (done) return; done = true; startGame(); };
+    pull(tok, go); setTimeout(go, 3500); // cached sign-in: the game still opens without internet
+  }
+  setInterval(function () { push(false); }, 20000);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) push(false); else if (!ls(TK) && !started) resumePending(); });
+  if (document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
+})();
+
+
+</script>
+</body>
+</html>
