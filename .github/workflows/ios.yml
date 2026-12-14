@@ -13,6 +13,7 @@ jobs:
           - { game: paint,   app: "Pixel Paint Studio", bundle: "uk.org.aionline.pixelpaintstudio", version: "1.0" }
           - { game: lexicon, app: "Lexicon Link", bundle: "uk.org.aionline.lexiconlink", version: "1.1" }
           - { game: nebula,  app: "Nebula Strike", bundle: "uk.org.aionline.nebulastrike", version: "1.0" }
+          - { game: century, app: "Century Blast Arena", bundle: "uk.org.aionline.centuryblast", version: "1.0" }
     steps:
       - uses: actions/checkout@v4
       - name: Generate Xcode project

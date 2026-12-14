@@ -1,0 +1,2553 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="pillowfort:mobile-ready" content="portrait">
+  <title>Century Blast Arena</title>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.js",
+      "three/addons/": "./vendor/three/addons/",
+      "@dimforge/rapier3d-compat": "./vendor/rapier.js"
+    }
+  }
+  </script>
+  <style>
+    @font-face {
+      font-family: 'LilitaOne';
+      src: url('assets/fonts/LilitaOne-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'VarelaRound';
+      src: url('assets/fonts/VarelaRound-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: #2f7bd6;
+      font-family: 'VarelaRound', sans-serif;
+      color: #ffffff;
+    }
+
+    #viewport {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    #game-canvas:active {
+      cursor: grabbing;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* World-projected labels & floating popups */
+    #world-labels, #world-popups {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .w-label {
+      position: absolute;
+      top: 0;
+      left: 0;
+      will-change: transform;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .w-squad {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 26px;
+      line-height: 1;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #2cb2ff 0%, #1168e3 100%);
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(7, 29, 77, 0.55);
+      text-shadow: 0 2px 0 #0a368a;
+    }
+
+    .w-barrel {
+      gap: 2px;
+    }
+    .w-barrel .b-sub {
+      font-family: 'VarelaRound', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(18, 28, 48, 0.84);
+      border: 1.5px solid #ffd54f;
+      color: #ffe27a;
+      white-space: nowrap;
+      text-shadow: 0 1px 2px #000;
+    }
+    .w-barrel .b-hp {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 24px;
+      line-height: 1;
+      color: #ffffff;
+      text-shadow:
+        -2px -2px 0 #3a1f08,
+         2px -2px 0 #3a1f08,
+        -2px  2px 0 #3a1f08,
+         2px  2px 0 #3a1f08,
+         0 3px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .w-enemy, .w-boss {
+      gap: 3px;
+    }
+    .w-enemy .e-hp, .w-boss .e-hp {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 22px;
+      line-height: 1;
+      color: #ffffff;
+      text-shadow:
+        -2px -2px 0 #4d0909,
+         2px -2px 0 #4d0909,
+        -2px  2px 0 #4d0909,
+         2px  2px 0 #4d0909;
+    }
+    .w-boss .e-hp {
+      font-size: 28px;
+      color: #ffe082;
+    }
+    .e-bar {
+      width: 68px;
+      height: 9px;
+      background: rgba(25, 10, 12, 0.85);
+      border: 2px solid #ffffff;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .w-boss .e-bar {
+      width: 104px;
+      height: 11px;
+    }
+    .e-fill {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, #ff3b30 0%, #ff822e 100%);
+      transition: width 0.06s linear;
+    }
+
+    .w-popup {
+      position: absolute;
+      top: 0;
+      left: 0;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 28px;
+      white-space: nowrap;
+      text-shadow:
+        -2px -2px 0 #0a1b36,
+         2px -2px 0 #0a1b36,
+        -2px  2px 0 #0a1b36,
+         2px  2px 0 #0a1b36,
+         0 4px 8px rgba(0, 0, 0, 0.55);
+      will-change: transform, opacity;
+    }
+
+    /* Gameplay Top HUD — safe-zone aware (leaves top-left clear on narrow phones) */
+    #hud-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 0 calc(14px + env(safe-area-inset-left, 0px));
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .hud-row {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-left: 52px; /* clear host top-left menu on phones */
+    }
+
+    .hud-stage-box {
+      flex: 1;
+      min-width: 130px;
+      max-width: 280px;
+      background: rgba(14, 30, 62, 0.82);
+      border: 2.5px solid rgba(135, 206, 255, 0.85);
+      border-radius: 14px;
+      padding: 6px 12px 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+    .hud-stage-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    #hud-stage {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 16px;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+    #hud-biome {
+      font-size: 12px;
+      color: #9dd9ff;
+      white-space: nowrap;
+    }
+    @media (max-width: 540px) {
+      #hud-top {
+        padding: calc(10px + env(safe-area-inset-top, 0px)) calc(8px + env(safe-area-inset-right, 0px)) 0 calc(8px + env(safe-area-inset-left, 0px));
+      }
+      .hud-row {
+        gap: 5px;
+        padding-left: 40px;
+      }
+      .hud-stage-box {
+        min-width: 92px;
+        padding: 5px 8px 6px;
+      }
+      .hud-stage-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1px;
+        margin-bottom: 4px;
+      }
+      #hud-stage {
+        font-size: 14px;
+      }
+      #hud-biome {
+        font-size: 11px;
+      }
+      .hud-right {
+        gap: 4px;
+      }
+      .coin-pill {
+        padding: 4px 8px;
+        font-size: 15px;
+        gap: 4px;
+      }
+      .coin-dot {
+        width: 12px;
+        height: 12px;
+      }
+      .qa-hud-btn {
+        padding: 0 7px;
+        font-size: 12px;
+      }
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+    }
+    #hud-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #35c5ff 0%, #ffe052 100%);
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .coin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(24, 28, 42, 0.85);
+      border: 2.5px solid #ffd447;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 18px;
+      color: #ffe378;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    }
+    .coin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff6b0, #f5b316 70%, #b87300);
+      border: 1.5px solid #fff3b0;
+      display: inline-block;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 2.5px solid rgba(255, 255, 255, 0.85);
+      background: linear-gradient(180deg, #2d7be8 0%, #194da8 100%);
+      color: #ffffff;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 0 #0d2b63, 0 6px 12px rgba(0, 0, 0, 0.35);
+    }
+    .icon-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #0d2b63;
+    }
+
+    #hud-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-width: min(560px, 92vw);
+    }
+
+    #hud-buff {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 14px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff9900 0%, #ff4757 100%);
+      border: 2px solid #fff4b8;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+      letter-spacing: 0.5px;
+    }
+
+    #hud-modifier-pill {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 13px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(16, 20, 42, 0.88);
+      border: 2px solid #ff9d3b;
+      color: #ffe8b8;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    #modifier-banner {
+      position: absolute;
+      top: clamp(92px, 16vh, 148px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(440px, 90vw);
+      padding: 12px 18px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(24, 18, 46, 0.94) 0%, rgba(12, 10, 28, 0.94) 100%);
+      border: 2.5px solid #ff9d3b;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      text-align: center;
+      pointer-events: none;
+      z-index: 15;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .mod-banner-kicker {
+      font-family: 'VarelaRound', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #ffd37a;
+      margin-bottom: 3px;
+    }
+    #mod-banner-title {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: clamp(20px, 4.8vw, 26px);
+      color: #ffffff;
+      line-height: 1.1;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+    #mod-banner-desc {
+      margin-top: 4px;
+      font-size: 13px;
+      color: #d9e8ff;
+      line-height: 1.25;
+    }
+
+    #boss-bar-wrap {
+      width: min(480px, 94vw);
+      background: linear-gradient(180deg, rgba(44, 10, 18, 0.93) 0%, rgba(22, 6, 12, 0.94) 100%);
+      border: 2.5px solid #ff6b57;
+      border-radius: 15px;
+      padding: 7px 14px 9px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.58);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    #boss-bar-wrap.enraged {
+      border-color: #ffdd47;
+      box-shadow: 0 0 18px rgba(255, 86, 48, 0.8), 0 8px 20px rgba(0, 0, 0, 0.65);
+    }
+    .boss-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+    .boss-title-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 0;
+    }
+    #boss-name {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: clamp(14px, 3.6vw, 17px);
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75);
+      white-space: nowrap;
+    }
+    #boss-phase-badge {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 92, 66, 0.35);
+      border: 1.5px solid #ff8a70;
+      color: #ffe3b8;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    #boss-bar-wrap.enraged #boss-phase-badge {
+      background: linear-gradient(90deg, #ff3b30 0%, #ff9500 100%);
+      border-color: #fff3b0;
+      color: #ffffff;
+    }
+    #boss-hp-text {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 16px;
+      color: #ffe27a;
+      white-space: nowrap;
+    }
+    .boss-sub-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+      min-height: 15px;
+    }
+    #boss-subtitle {
+      font-size: 11px;
+      color: #ffc8bd;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #boss-callout {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 12px;
+      color: #ffea6b;
+      letter-spacing: 0.4px;
+      text-shadow: 0 1px 3px #000;
+      white-space: nowrap;
+    }
+    .boss-track {
+      position: relative;
+      width: 100%;
+      height: 14px;
+      background: rgba(0, 0, 0, 0.62);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+    }
+    #boss-hp-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #e61e2a 0%, #ff7a1f 100%);
+      transition: width 0.06s linear;
+    }
+    #boss-bar-wrap.enraged #boss-hp-fill {
+      background: linear-gradient(90deg, #ff1e56 0%, #ff9900 55%, #ffe652 100%);
+    }
+    .boss-phase-tick {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: 0 0 4px rgba(0, 0, 0, 0.8);
+      pointer-events: none;
+    }
+
+    /* Fullscreen Overlays (Title, Stage Clear, Game Over) */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(28px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px));
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .overlay-dim {
+      background: radial-gradient(circle at 50% 45%, rgba(12, 26, 56, 0.58) 0%, rgba(7, 16, 36, 0.82) 100%);
+      justify-content: center;
+      gap: 18px;
+      pointer-events: auto;
+    }
+
+    .title-banner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-top: 14px;
+    }
+    .title-logo {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: clamp(38px, 8vw, 62px);
+      line-height: 0.98;
+      letter-spacing: 1px;
+      color: #ffe156;
+      text-transform: uppercase;
+      text-shadow:
+        -3px -3px 0 #103275,
+         3px -3px 0 #103275,
+        -3px  3px 0 #103275,
+         3px  3px 0 #103275,
+         0 7px 0 #0a1f4d,
+         0 12px 22px rgba(0, 0, 0, 0.55);
+      margin: 0;
+    }
+    .title-sub-pill {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(12, 30, 68, 0.86);
+      border: 2px solid #75c8ff;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 16px;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .title-bottom {
+      width: min(440px, 94vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .cta-row {
+      width: 100%;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      flex: 1;
+      min-height: 54px;
+      padding: 12px 22px;
+      border-radius: 16px;
+      border: 3px solid #fff7c2;
+      background: linear-gradient(180deg, #ffb829 0%, #e66a00 100%);
+      color: #ffffff;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 24px;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      text-shadow: 0 2px 0 #8a3500;
+      box-shadow: 0 5px 0 #8a3500, 0 10px 20px rgba(0, 0, 0, 0.45);
+      transition: transform 0.08s ease;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+    .btn-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #8a3500;
+    }
+
+    .btn-secondary {
+      min-height: 54px;
+      padding: 10px 18px;
+      border-radius: 16px;
+      border: 3px solid #bfe6ff;
+      background: linear-gradient(180deg, #2d8cff 0%, #1454c4 100%);
+      color: #ffffff;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      text-shadow: 0 2px 0 #0a2a6b;
+      box-shadow: 0 5px 0 #0a2a6b, 0 8px 16px rgba(0, 0, 0, 0.4);
+    }
+    .btn-secondary:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #0a2a6b;
+    }
+
+    .control-hint {
+      font-size: 14px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(10, 22, 46, 0.78);
+      color: #d9eeff;
+      text-shadow: 0 1px 2px #000;
+    }
+
+    /* Upgrade bar (shared by Title & Stage Clear) */
+    .upgrade-bar {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .upg-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 8px 6px;
+      min-height: 68px;
+      border-radius: 14px;
+      border: 2.5px solid #8bd0ff;
+      background: linear-gradient(180deg, rgba(24, 58, 122, 0.94) 0%, rgba(12, 31, 74, 0.96) 100%);
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #08193d, 0 6px 12px rgba(0, 0, 0, 0.4);
+    }
+    .upg-btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+      border-color: rgba(180, 200, 225, 0.4);
+    }
+    .upg-btn:not(:disabled):active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #08193d;
+    }
+    .upg-name {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 13px;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+    .upg-lvl {
+      font-size: 11px;
+      color: #93d5ff;
+    }
+    .upg-cost {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 14px;
+      color: #ffe052;
+    }
+    .upgrade-groups {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .upg-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .upg-group-label {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.7px;
+      text-align: left;
+      padding-left: 4px;
+      text-transform: uppercase;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 6px rgba(6, 15, 38, 0.9);
+    }
+    .upg-group.troop .upg-group-label {
+      color: #7ee3ff;
+    }
+    .upg-group.weapon .upg-group-label {
+      color: #ffd670;
+    }
+    .upg-group.troop .upg-btn {
+      border-color: #6fd3ff;
+      min-height: 58px;
+      padding: 6px 4px;
+    }
+    .upg-group.weapon .upg-btn {
+      border-color: #ffbe5c;
+      background: linear-gradient(180deg, rgba(96, 46, 18, 0.94) 0%, rgba(56, 22, 10, 0.96) 100%);
+      box-shadow: 0 4px 0 #331105, 0 6px 12px rgba(0, 0, 0, 0.4);
+      min-height: 58px;
+      padding: 6px 4px;
+    }
+    .upg-group.weapon .upg-lvl {
+      color: #ffcf8a;
+    }
+    .qa-speed-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(9, 20, 46, 0.72);
+      border: 1.5px solid rgba(139, 208, 255, 0.4);
+      border-radius: 12px;
+      padding: 6px 8px;
+    }
+    .qa-speed-lbl {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 12px;
+      color: #9ad8ff;
+      letter-spacing: 0.5px;
+      margin-right: 4px;
+    }
+    .qa-speed-btn {
+      flex: 1;
+      min-height: 36px;
+      border-radius: 10px;
+      border: 2px solid rgba(139, 208, 255, 0.48);
+      background: linear-gradient(180deg, #1b4387 0%, #102857 100%);
+      color: #d6ecff;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #071533;
+    }
+    .qa-speed-btn.active {
+      border-color: #9effc8;
+      background: linear-gradient(180deg, #22c56e 0%, #107a42 100%);
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(69, 242, 152, 0.65), 0 2px 0 #074222;
+    }
+
+    /* Result panel (Stage Clear / Stage Failed) */
+    .result-panel {
+      width: min(460px, 94vw);
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #1b3d7a 0%, #0e224b 100%);
+      border: 3.5px solid #8ad2ff;
+      border-radius: 22px;
+      padding: 22px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+    }
+    .result-panel.fail {
+      background: linear-gradient(180deg, #631922 0%, #330a10 100%);
+      border-color: #ff7c70;
+    }
+    .result-title {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: clamp(30px, 6vw, 42px);
+      margin: 0;
+      color: #ffe156;
+      text-shadow: 0 3px 0 #0a1f4d;
+    }
+    .result-panel.fail .result-title {
+      color: #ff8e85;
+      text-shadow: 0 3px 0 #42050b;
+    }
+    .result-sub {
+      margin: 0;
+      font-size: 15px;
+      color: #dceeff;
+    }
+    .reward-pill {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 24px;
+      padding: 6px 20px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.32);
+      border: 2px solid #ffd447;
+      color: #ffe378;
+    }
+
+    /* 100-Stage Selector Drawer */
+    #stage-drawer {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 15, 34, 0.86);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 35;
+    }
+    .drawer-box {
+      width: min(560px, 95vw);
+      max-height: 82dvh;
+      background: linear-gradient(180deg, #17346b 0%, #0d1f44 100%);
+      border: 3px solid #7fcaff;
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+    }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .drawer-title {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 26px;
+      color: #ffe156;
+      margin: 0;
+    }
+    #stage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+      gap: 8px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .stage-cell {
+      position: relative;
+      height: 52px;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      background: #2266cc;
+      color: #ffffff;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .stage-cell.biome-bridge, .boss-rush-card.biome-bridge { background: linear-gradient(180deg, #2b8dff, #1455b8); }
+    .stage-cell.biome-snow, .boss-rush-card.biome-snow { background: linear-gradient(180deg, #56a8e8, #2b69a8); }
+    .stage-cell.biome-desert, .boss-rush-card.biome-desert { background: linear-gradient(180deg, #e09134, #a85c18); }
+    .stage-cell.biome-lava, .boss-rush-card.biome-lava { background: linear-gradient(180deg, #d94625, #8a1f10); }
+    .stage-cell.biome-crystal, .boss-rush-card.biome-crystal { background: linear-gradient(180deg, #8b5cf6, #532ca8); }
+    .stage-cell.locked {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: rgba(255, 255, 255, 0.35);
+      cursor: not-allowed;
+    }
+    .stage-cell.epic {
+      border: 2.5px solid #ffd84d;
+      box-shadow: 0 0 10px rgba(255, 200, 56, 0.5);
+    }
+    .stage-cell.epic .st-tag {
+      color: #fff08a;
+    }
+    .stage-cell.current {
+      border: 3px solid #ffe156;
+      box-shadow: 0 0 12px rgba(255, 225, 86, 0.75);
+    }
+    .stage-cell .st-tag {
+      font-family: 'VarelaRound', sans-serif;
+      font-size: 9px;
+      font-weight: 700;
+      color: #ffe378;
+      margin-top: 2px;
+    }
+
+    /* Boss Rush CTA & Drawer Quick-Jump Strip */
+    .btn-boss-rush {
+      flex: 1;
+      min-height: 48px;
+      padding: 9px 14px;
+      border-radius: 15px;
+      border: 2.5px solid #ffd86b;
+      background: linear-gradient(180deg, #e83b3b 0%, #991722 100%);
+      color: #fff6d6;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 17px;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      text-shadow: 0 2px 0 #57080e;
+      box-shadow: 0 4px 0 #57080e, 0 8px 16px rgba(0, 0, 0, 0.42);
+    }
+    .btn-boss-rush:hover {
+      filter: brightness(1.08);
+    }
+    .btn-boss-rush:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #57080e;
+    }
+
+    .btn-endless {
+      flex: 1;
+      min-height: 48px;
+      padding: 9px 14px;
+      border-radius: 15px;
+      border: 2.5px solid #9effd8;
+      background: linear-gradient(180deg, #16c486 0%, #0b7553 100%);
+      color: #ffffff;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 17px;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      text-shadow: 0 2px 0 #06422f;
+      box-shadow: 0 4px 0 #06422f, 0 8px 16px rgba(0, 0, 0, 0.42);
+    }
+    .btn-endless:hover {
+      filter: brightness(1.08);
+    }
+    .btn-endless:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #06422f;
+    }
+
+    .endless-drawer-section {
+      background: linear-gradient(135deg, rgba(12, 68, 56, 0.85) 0%, rgba(10, 32, 54, 0.88) 100%);
+      border: 2px solid rgba(114, 255, 200, 0.65);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .endless-drawer-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: left;
+    }
+    .endless-drawer-title {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 16px;
+      color: #88ffd2;
+      letter-spacing: 0.5px;
+    }
+    .endless-drawer-sub {
+      font-size: 12px;
+      color: #d4f7ea;
+    }
+    .endless-drawer-btn {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 8px 16px;
+      font-size: 15px;
+    }
+
+    #hud-endless-pill {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 13px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(10, 42, 40, 0.88);
+      border: 2px solid #5ef2be;
+      color: #c8ffea;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+
+    .endless-best-badge {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 14px;
+      letter-spacing: 0.8px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ffe259 0%, #ffa751 100%);
+      color: #241300;
+      box-shadow: 0 4px 12px rgba(255, 196, 56, 0.45);
+    }
+
+    .endless-summary-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .endless-stat-card {
+      background: rgba(0, 0, 0, 0.34);
+      border: 2px solid rgba(255, 160, 148, 0.55);
+      border-radius: 14px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .endless-stat-card.best {
+      border-color: #ffd859;
+      background: rgba(54, 34, 8, 0.48);
+    }
+    .endless-stat-val {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 26px;
+      line-height: 1;
+      color: #ffffff;
+    }
+    .endless-stat-card.best .endless-stat-val {
+      color: #ffe266;
+    }
+    .endless-stat-lbl {
+      font-size: 11px;
+      color: #ffd2cc;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .boss-rush-section {
+      background: rgba(10, 20, 44, 0.65);
+      border: 2px solid rgba(255, 212, 71, 0.55);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .boss-rush-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .boss-rush-label {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 15px;
+      color: #ffe156;
+      letter-spacing: 0.5px;
+    }
+    .boss-rush-sub {
+      font-size: 11px;
+      color: #b9dcff;
+    }
+    #boss-rush-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .boss-rush-card {
+      min-height: 58px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      border: 2px solid #ffd447;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-align: center;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+      transition: transform 0.08s ease, filter 0.1s ease;
+    }
+    .boss-rush-card:hover {
+      filter: brightness(1.1);
+    }
+    .boss-rush-card:active {
+      transform: translateY(2px);
+    }
+    .boss-rush-card .br-stage {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 16px;
+      line-height: 1;
+      color: #fff3b0;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+    }
+    .boss-rush-card .br-name {
+      font-family: 'VarelaRound', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+    }
+    @media (max-width: 480px) {
+      #boss-rush-strip {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    /* Active Cooldown Abilities HUD (bottom-left & bottom-right, clear of squad drag corridor) */
+    #hud-abilities {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 calc(16px + env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      z-index: 14;
+    }
+
+    .ability-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      pointer-events: auto;
+    }
+
+    .ability-btn {
+      position: relative;
+      width: 74px;
+      height: 74px;
+      padding: 0;
+      border-radius: 20px;
+      border: 3px solid #fff3b0;
+      color: #ffffff;
+      cursor: pointer;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 5px 0 rgba(9, 20, 48, 0.85), 0 10px 22px rgba(0, 0, 0, 0.48);
+      transition: transform 0.08s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+    .ability-btn.rain {
+      background: linear-gradient(180deg, #ffaa24 0%, #d95200 100%);
+      border-color: #fff2a6;
+    }
+    .ability-btn.shield {
+      background: linear-gradient(180deg, #2cc8ff 0%, #0e58cc 100%);
+      border-color: #c2f2ff;
+    }
+    .ability-btn:not(.cooling):hover {
+      filter: brightness(1.08);
+    }
+    .ability-btn:not(.cooling):active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(9, 20, 48, 0.85);
+    }
+    .ability-btn.cooling {
+      filter: saturate(0.45) brightness(0.76);
+      cursor: default;
+    }
+    .ability-btn.active {
+      filter: brightness(1.18);
+      animation: abilityPulse 0.65s ease-in-out infinite alternate;
+    }
+    .ability-btn.rain.active {
+      box-shadow: 0 0 20px rgba(255, 206, 68, 0.95), 0 5px 0 rgba(9, 20, 48, 0.85);
+    }
+    .ability-btn.shield.active {
+      box-shadow: 0 0 20px rgba(72, 226, 255, 0.95), 0 5px 0 rgba(9, 20, 48, 0.85);
+    }
+    @keyframes abilityPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.05); }
+    }
+
+    .ab-icon {
+      width: 32px;
+      height: 32px;
+      display: block;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
+      pointer-events: none;
+    }
+    .ab-name {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 12px;
+      line-height: 1;
+      letter-spacing: 0.5px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+      pointer-events: none;
+    }
+    .ability-btn.active .ab-name,
+    .ability-btn.cooling .ab-name {
+      display: none;
+    }
+    .ability-btn.active .ab-icon,
+    .ability-btn.cooling .ab-icon {
+      opacity: 0.25;
+    }
+
+    .ab-cd-sweep {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: conic-gradient(rgba(8, 16, 36, 0.78) var(--cd-deg, 0deg), transparent 0deg);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.1s linear;
+    }
+    .ability-btn.cooling .ab-cd-sweep {
+      opacity: 1;
+    }
+
+    .ab-cd-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 24px;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.92), -1px -1px 0 #0a1530, 1px 1px 0 #0a1530;
+      pointer-events: none;
+    }
+    .ability-btn.active .ab-cd-text {
+      font-size: 18px;
+      color: #fff6a8;
+    }
+
+    .ab-key {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(12, 24, 52, 0.85);
+      border: 1.5px solid rgba(160, 215, 255, 0.7);
+      color: #dff3ff;
+      text-shadow: 0 1px 2px #000;
+    }
+    @media (pointer: coarse) {
+      .ab-key {
+        display: none;
+      }
+    }
+    @media (max-width: 480px) {
+      #hud-abilities {
+        padding: 0 calc(10px + env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px));
+        gap: 6px;
+      }
+      .ability-btn {
+        width: 64px;
+        height: 64px;
+        border-radius: 17px;
+      }
+      .ab-icon {
+        width: 26px;
+        height: 26px;
+      }
+    }
+
+    /* Selectable Combat Formations Dock (stacked above right ability button, clear of the centre squad) */
+    .hud-right-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    /* Compact Formation Mastery / Momentum Badge */
+    .mastery-badge {
+      min-width: 116px;
+      max-width: 156px;
+      padding: 5px 9px 6px;
+      border-radius: 12px;
+      background: rgba(10, 22, 48, 0.9);
+      border: 2px solid rgba(135, 206, 255, 0.7);
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    }
+    .mastery-badge.phalanx { border-color: rgba(88, 208, 255, 0.85); }
+    .mastery-badge.wedge { border-color: rgba(77, 255, 184, 0.85); }
+    .mastery-badge.column { border-color: rgba(255, 204, 72, 0.88); }
+    .mastery-badge.mastered {
+      animation: masteryGlow 0.9s ease-in-out infinite alternate;
+    }
+    .mastery-badge.phalanx.mastered {
+      background: linear-gradient(180deg, rgba(20, 82, 168, 0.96) 0%, rgba(10, 40, 96, 0.96) 100%);
+      border-color: #aef6ff;
+      box-shadow: 0 0 14px rgba(69, 232, 255, 0.85), 0 5px 14px rgba(0, 0, 0, 0.5);
+    }
+    .mastery-badge.wedge.mastered {
+      background: linear-gradient(180deg, rgba(16, 118, 82, 0.96) 0%, rgba(8, 62, 44, 0.96) 100%);
+      border-color: #b8ffe4;
+      box-shadow: 0 0 14px rgba(77, 255, 184, 0.85), 0 5px 14px rgba(0, 0, 0, 0.5);
+    }
+    .mastery-badge.column.mastered {
+      background: linear-gradient(180deg, rgba(168, 92, 10, 0.96) 0%, rgba(92, 44, 4, 0.96) 100%);
+      border-color: #fff2a8;
+      box-shadow: 0 0 14px rgba(255, 210, 77, 0.9), 0 5px 14px rgba(0, 0, 0, 0.5);
+    }
+    @keyframes masteryGlow {
+      from { transform: scale(1); }
+      to { transform: scale(1.03); }
+    }
+    .mastery-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .mastery-badge.mastered .mastery-head {
+      justify-content: center;
+    }
+    .mastery-tier {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 11px;
+      line-height: 1.05;
+      letter-spacing: 0.35px;
+      color: #dff4ff;
+      white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    }
+    .mastery-badge.mastered .mastery-tier {
+      color: #fff6b8;
+    }
+    .mastery-pct {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 11px;
+      line-height: 1;
+      color: #ffe378;
+      white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    }
+    .mastery-badge.mastered .mastery-pct {
+      display: none;
+    }
+    .mastery-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+    }
+    .mastery-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #35c5ff 0%, #9ef4ff 100%);
+    }
+    .mastery-badge.wedge .mastery-fill {
+      background: linear-gradient(90deg, #22d692 0%, #9effdc 100%);
+    }
+    .mastery-badge.column .mastery-fill {
+      background: linear-gradient(90deg, #ffaa1d 0%, #fff08a 100%);
+    }
+
+    .formation-dock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 18px;
+      background: rgba(10, 22, 48, 0.84);
+      border: 2px solid rgba(135, 206, 255, 0.55);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      pointer-events: auto;
+    }
+
+    .formation-btn {
+      position: relative;
+      width: 66px;
+      height: 54px;
+      padding: 4px 2px 6px;
+      border-radius: 13px;
+      border: 2px solid rgba(150, 210, 255, 0.38);
+      background: linear-gradient(180deg, rgba(24, 52, 108, 0.9) 0%, rgba(12, 28, 66, 0.94) 100%);
+      color: #d6ecff;
+      cursor: pointer;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 3px 0 rgba(7, 16, 40, 0.85);
+      transition: transform 0.1s ease, filter 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .formation-btn:hover {
+      filter: brightness(1.1);
+    }
+    .formation-btn:active {
+      transform: translateY(2px);
+    }
+    .formation-btn.active {
+      color: #ffffff;
+      transform: scale(1.04);
+    }
+    .formation-btn.phalanx.active {
+      background: linear-gradient(180deg, #2cb8ff 0%, #1162d6 100%);
+      border-color: #b8f1ff;
+      box-shadow: 0 0 14px rgba(56, 196, 255, 0.85), 0 4px 0 #0a337a;
+    }
+    .formation-btn.wedge.active {
+      background: linear-gradient(180deg, #27d693 0%, #0e855c 100%);
+      border-color: #b8ffe4;
+      box-shadow: 0 0 14px rgba(77, 255, 184, 0.85), 0 4px 0 #074a33;
+    }
+    .formation-btn.column.active {
+      background: linear-gradient(180deg, #ffb829 0%, #cf6d00 100%);
+      border-color: #fff2a8;
+      box-shadow: 0 0 14px rgba(255, 184, 51, 0.88), 0 4px 0 #753900;
+    }
+    .formation-btn.active.mastered {
+      border-color: #fff6a8;
+      box-shadow: 0 0 18px rgba(255, 232, 102, 0.92), 0 4px 0 rgba(9, 20, 48, 0.9);
+    }
+
+    .fm-mastery-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      background: rgba(6, 14, 34, 0.65);
+      pointer-events: none;
+    }
+    .fm-mastery-fill {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: #fff28a;
+    }
+    .formation-btn.phalanx .fm-mastery-fill { background: #9ef6ff; }
+    .formation-btn.wedge .fm-mastery-fill { background: #a8ffe0; }
+    .formation-btn.column .fm-mastery-fill { background: #fff08a; }
+
+    .fm-icon {
+      width: 26px;
+      height: 20px;
+      display: block;
+      pointer-events: none;
+      opacity: 0.85;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+    }
+    .formation-btn.active .fm-icon {
+      opacity: 1;
+    }
+    .fm-label {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 11px;
+      line-height: 1;
+      letter-spacing: 0.35px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+      pointer-events: none;
+    }
+    .fm-key {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 10px;
+      line-height: 1;
+      color: rgba(220, 242, 255, 0.82);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+      pointer-events: none;
+    }
+    .formation-btn.active .fm-key {
+      color: #ffffff;
+    }
+    @media (pointer: coarse) {
+      .fm-key {
+        display: none;
+      }
+    }
+    @media (max-width: 480px) {
+      .hud-right-controls {
+        gap: 6px;
+      }
+      .mastery-badge {
+        min-width: 106px;
+        max-width: 144px;
+        padding: 4px 8px 5px;
+        border-radius: 10px;
+      }
+      .mastery-tier,
+      .mastery-pct {
+        font-size: 10px;
+      }
+      .formation-dock {
+        gap: 5px;
+        padding: 5px;
+        border-radius: 15px;
+      }
+      .formation-btn {
+        width: 56px;
+        height: 48px;
+        border-radius: 11px;
+      }
+      .fm-icon {
+        width: 22px;
+        height: 18px;
+      }
+      .fm-label {
+        font-size: 10px;
+      }
+    }
+
+    /* Auto-Play / QA Bot HUD button & Drawer */
+    .qa-hud-btn {
+      position: relative;
+      height: 44px;
+      padding: 0 11px;
+      border-radius: 12px;
+      border: 2px solid #8bd0ff;
+      background: linear-gradient(180deg, #1b4d9e 0%, #0f2c66 100%);
+      color: #ffffff;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 3px 0 #071738;
+      white-space: nowrap;
+      pointer-events: auto;
+    }
+    .qa-hud-btn.active {
+      border-color: #7dffb8;
+      background: linear-gradient(180deg, #16a35f 0%, #0c6b3d 100%);
+      box-shadow: 0 0 12px rgba(69, 242, 152, 0.7), 0 3px 0 #063b20;
+    }
+    .qa-hud-btn.has-issues {
+      border-color: #ff8078;
+    }
+    .qa-issue-badge {
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #ff3b30;
+      color: #fff;
+      font-family: 'VarelaRound', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #qa-drawer {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 15, 34, 0.86);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 40;
+    }
+    .qa-box {
+      width: min(560px, 95vw);
+      max-height: 86dvh;
+      background: linear-gradient(180deg, #17346b 0%, #0d1f44 100%);
+      border: 3px solid #7fcaff;
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.72);
+      overflow-y: auto;
+    }
+    .qa-controls-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .qa-toggle-btn {
+      flex: 1;
+      min-height: 46px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      border: 2.5px solid #9effc8;
+      background: linear-gradient(180deg, #22c56e 0%, #107a42 100%);
+      color: #ffffff;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 17px;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      text-shadow: 0 2px 0 #074222;
+      box-shadow: 0 4px 0 #074222;
+    }
+    .qa-toggle-btn.running {
+      border-color: #ff9c94;
+      background: linear-gradient(180deg, #e8453c 0%, #991a14 100%);
+      text-shadow: 0 2px 0 #520a07;
+      box-shadow: 0 4px 0 #520a07;
+    }
+    .qa-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #d8eeff;
+      background: rgba(10, 22, 48, 0.72);
+      border: 1.5px solid rgba(139, 208, 255, 0.45);
+      border-radius: 12px;
+      padding: 8px 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .qa-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    @media (max-width: 480px) {
+      .qa-stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .qa-stat {
+      background: rgba(9, 20, 46, 0.75);
+      border: 1.5px solid rgba(139, 208, 255, 0.38);
+      border-radius: 10px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+    .qa-stat-lbl {
+      display: block;
+      font-size: 10px;
+      color: #9cc9f5;
+      text-transform: uppercase;
+    }
+    .qa-stat-val {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 15px;
+      color: #ffe378;
+    }
+    .qa-download-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .qa-mini-btn {
+      flex: 1;
+      min-width: 96px;
+      min-height: 40px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 2px solid #8bd0ff;
+      background: linear-gradient(180deg, #2773d6 0%, #154596 100%);
+      color: #ffffff;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #0a2457;
+    }
+    .qa-mini-btn.gold {
+      border-color: #ffe885;
+      background: linear-gradient(180deg, #ffaa1d 0%, #d46200 100%);
+      box-shadow: 0 3px 0 #7a3500;
+    }
+    .qa-mini-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .qa-section-title {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 13px;
+      color: #9ad8ff;
+      letter-spacing: 0.5px;
+    }
+    .qa-shots-list {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      min-height: 24px;
+      flex-shrink: 0;
+    }
+    .qa-shot-card {
+      flex: 0 0 124px;
+      background: rgba(8, 18, 40, 0.85);
+      border: 1.5px solid rgba(255, 160, 120, 0.65);
+      border-radius: 10px;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .qa-shot-card img {
+      width: 100%;
+      height: 76px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #000;
+    }
+    .qa-shot-meta {
+      font-size: 10px;
+      color: #ffd8b5;
+      line-height: 1.15;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .qa-shot-dl {
+      border: none;
+      border-radius: 6px;
+      background: #2773d6;
+      color: #fff;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 11px;
+      padding: 4px;
+      cursor: pointer;
+    }
+    .qa-log-list {
+      background: rgba(6, 13, 30, 0.85);
+      border: 1.5px solid rgba(139, 208, 255, 0.35);
+      border-radius: 10px;
+      padding: 8px;
+      max-height: 165px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 11px;
+      line-height: 1.4;
+      color: #d6ecff;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .qa-log-item.warn { color: #ffd466; }
+    .qa-log-item.error { color: #ff7b73; font-weight: 700; }
+
+    /* Active Tactical Squad Perks HUD strip & Clear-screen summary */
+    #hud-perks-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-width: min(560px, 94vw);
+      pointer-events: auto;
+    }
+    .perk-chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px 3px 6px;
+      border-radius: 999px;
+      background: rgba(12, 22, 48, 0.88);
+      border: 2px solid #ffd447;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+      color: #ffffff;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.3px;
+      cursor: help;
+      white-space: nowrap;
+    }
+    .perk-chip-ico {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+    .perk-chip:hover::after,
+    .perk-chip:focus-visible::after {
+      content: attr(data-tip);
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: min(230px, 78vw);
+      white-space: normal;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(8, 16, 36, 0.96);
+      border: 1.5px solid #8bd0ff;
+      color: #e6f4ff;
+      font-family: 'VarelaRound', sans-serif;
+      font-size: 12px;
+      line-height: 1.3;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    #clear-perks-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 4px 0 8px;
+    }
+    .clear-perks-label {
+      width: 100%;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.8px;
+      color: #ffe378;
+      text-transform: uppercase;
+    }
+
+    /* Milestone Rare Tactical Squad Perk Selection Modal */
+    #overlay-perk-select {
+      z-index: 35;
+    }
+    .perk-modal-panel {
+      width: min(680px, 94vw);
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #1a3772 0%, #0d1d42 100%);
+      border: 3.5px solid #ffd859;
+      border-radius: 24px;
+      padding: 20px 18px 18px;
+      text-align: center;
+      box-shadow: 0 0 36px rgba(255, 206, 68, 0.35), 0 18px 46px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .perk-kicker {
+      display: inline-block;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 13px;
+      letter-spacing: 1.4px;
+      color: #1b1100;
+      background: linear-gradient(90deg, #ffe97d 0%, #ffbe2e 100%);
+      padding: 4px 14px;
+      border-radius: 999px;
+      box-shadow: 0 3px 10px rgba(255, 190, 46, 0.45);
+    }
+    .perk-heading {
+      margin: 0;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: clamp(24px, 5.5vw, 34px);
+      line-height: 1.05;
+      color: #ffffff;
+      text-shadow: 0 3px 0 #0a1e4d, 0 5px 14px rgba(0, 0, 0, 0.55);
+    }
+    .perk-sub {
+      margin: 0;
+      font-size: 14px;
+      color: #c9e6ff;
+      line-height: 1.3;
+    }
+    #perk-cards-wrap {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 6px;
+    }
+    .perk-card {
+      appearance: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px 12px 12px;
+      border-radius: 18px;
+      border: 2.5px solid #ffd859;
+      background: linear-gradient(180deg, rgba(30, 62, 128, 0.96) 0%, rgba(15, 34, 78, 0.98) 100%);
+      color: #ffffff;
+      cursor: pointer;
+      text-align: center;
+      box-shadow: 0 6px 0 #08183b, 0 10px 22px rgba(0, 0, 0, 0.45);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .perk-card:hover,
+    .perk-card:focus-visible {
+      transform: translateY(-4px);
+      border-color: #ffffff;
+      box-shadow: 0 10px 0 #08183b, 0 0 22px rgba(255, 224, 102, 0.55);
+      outline: none;
+    }
+    .perk-card:active {
+      transform: translateY(2px);
+      box-shadow: 0 3px 0 #08183b;
+    }
+    .perk-card-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      border: 2.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+    .perk-card-rarity {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: #ffe378;
+      text-transform: uppercase;
+    }
+    .perk-card-title {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 19px;
+      line-height: 1.1;
+      color: #ffffff;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
+    .perk-card-desc {
+      font-family: 'VarelaRound', sans-serif;
+      font-size: 13px;
+      line-height: 1.32;
+      color: #d7ecff;
+      white-space: normal;
+    }
+    .perk-card-cta {
+      margin-top: 4px;
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 11px;
+      background: linear-gradient(180deg, #ffca3a 0%, #e08200 100%);
+      color: #1c1000;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 14px;
+      letter-spacing: 0.6px;
+      box-shadow: 0 3px 0 #7a4200;
+    }
+    @media (max-width: 600px) {
+      #perk-cards-wrap {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .perk-card {
+        flex-direction: row;
+        text-align: left;
+        padding: 12px;
+        gap: 12px;
+      }
+      .perk-card-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+      .perk-card-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 24px;
+        flex-shrink: 0;
+      }
+      .perk-card-title {
+        font-size: 17px;
+      }
+      .perk-card-desc {
+        font-size: 13px;
+      }
+      .perk-card-cta {
+        width: auto;
+        min-width: 74px;
+        margin-top: 0;
+        flex-shrink: 0;
+        text-align: center;
+      }
+      .perk-chip {
+        font-size: 11px;
+        padding: 2px 7px 2px 4px;
+      }
+      .perk-chip-ico {
+        width: 18px;
+        height: 18px;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Projected 3D labels & popups -->
+    <div id="world-labels"></div>
+    <div id="world-popups"></div>
+
+    <!-- Playing HUD -->
+    <div id="hud-top" class="hidden">
+      <div class="hud-row">
+        <div class="hud-stage-box">
+          <div class="hud-stage-meta">
+            <span id="hud-stage">Stage 1 / 100</span>
+            <span id="hud-biome">Stone Bridge</span>
+          </div>
+          <div class="progress-track">
+            <div id="hud-progress-fill"></div>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div class="coin-pill"><span class="coin-dot"></span><span id="hud-coins">0</span></div>
+          <button id="btn-qa-bot" class="qa-hud-btn" type="button" title="Auto-Play &amp; QA Bot" aria-label="Auto-Play and QA Bot"><span id="qa-hud-label">BOT</span><span id="qa-hud-badge" class="qa-issue-badge hidden">0</span></button>
+          <button id="btn-stages" class="icon-btn" type="button" title="Select Stage" aria-label="Select Stage">☰</button>
+          <button id="btn-mute" class="icon-btn" type="button" title="Toggle Audio" aria-label="Mute audio">🔊</button>
+        </div>
+      </div>
+      <div id="hud-status-row">
+        <div id="hud-endless-pill" class="hidden">☠ 0 Kills • ★ 0</div>
+        <div id="hud-modifier-pill" class="hidden">⚡ SHIFTING BARRIERS</div>
+        <div id="hud-buff" class="hidden">RAPID FIRE 8s</div>
+      </div>
+      <div id="hud-perks-strip" class="hidden" aria-label="Active Tactical Squad Perks"></div>
+      <div id="boss-bar-wrap" class="hidden">
+        <div class="boss-header">
+          <div class="boss-title-group">
+            <span id="boss-name">Iron Flail Warden</span>
+            <span id="boss-phase-badge" class="hidden">PHASE 1</span>
+          </div>
+          <span id="boss-hp-text">500 / 500</span>
+        </div>
+        <div class="boss-sub-row">
+          <span id="boss-subtitle">Molten Titan</span>
+          <span id="boss-callout"></span>
+        </div>
+        <div class="boss-track">
+          <div id="boss-hp-fill"></div>
+          <div id="boss-tick-50" class="boss-phase-tick hidden" style="left:50%"></div>
+          <div id="boss-tick-25" class="boss-phase-tick hidden" style="left:25%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Cooldown Abilities HUD -->
+    <div id="hud-abilities" class="hidden">
+      <div class="ability-slot">
+        <button id="btn-ability-rain" class="ability-btn rain" type="button" aria-label="Arrow Rain (Space or Q)">
+          <svg class="ab-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <path d="M9 5L14 23M18 3L21 25M27 7L28 24" stroke="#FFF7C2" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M11 21L14 26L17 21M18 23L21 28L24 23M25 22L28 27L31 22" fill="#FFE052" stroke="#FFF7C2" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M7 31H29" stroke="#7AE8FF" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+          </svg>
+          <span class="ab-name">RAIN</span>
+          <span id="rain-cd-sweep" class="ab-cd-sweep"></span>
+          <span id="rain-cd-text" class="ab-cd-text"></span>
+        </button>
+        <span class="ab-key">SPACE / Q</span>
+      </div>
+
+      <div class="hud-right-controls">
+        <div id="hud-mastery-badge" class="mastery-badge phalanx" aria-live="polite">
+          <div class="mastery-head">
+            <span id="mastery-tier" class="mastery-tier">MASTERY</span>
+            <span id="mastery-pct" class="mastery-pct">0%</span>
+          </div>
+          <div class="mastery-track">
+            <div id="mastery-fill" class="mastery-fill"></div>
+          </div>
+        </div>
+        <div class="formation-dock" role="group" aria-label="Combat formations">
+          <button id="btn-formation-phalanx" class="formation-btn phalanx active" type="button" data-formation="phalanx" aria-pressed="true" aria-label="Phalanx formation — fortified frontline defence and Iron Bastion mastery (Key 1)" title="Phalanx (1) — Tight shield wall with 68% frontline defence & strong knockback resistance; Mastery unlocks Iron Bastion (82% defence + rapid shockwave pulse)">
+            <span class="fm-key">1</span>
+            <svg class="fm-icon" viewBox="0 0 28 24" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="2.6" fill="#E8F9FF"/>
+              <circle cx="14" cy="8" r="2.6" fill="#E8F9FF"/>
+              <circle cx="20" cy="8" r="2.6" fill="#E8F9FF"/>
+              <circle cx="8" cy="16" r="2.6" fill="#9EE8FF"/>
+              <circle cx="14" cy="16" r="2.6" fill="#9EE8FF"/>
+              <circle cx="20" cy="16" r="2.6" fill="#9EE8FF"/>
+              <path d="M14 2L14 4M8 2L8 4M20 2L20 4" stroke="#B8F1FF" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span class="fm-label">PHALANX</span>
+            <span class="fm-mastery-bar"><span class="fm-mastery-fill"></span></span>
+          </button>
+          <button id="btn-formation-wedge" class="formation-btn wedge" type="button" data-formation="wedge" aria-pressed="false" aria-label="Wide Wedge formation — extra-wide fan spread with heavy knockback and Storm Volley mastery (Key 2)" title="Wide Wedge (2) — Extra-wide V-fan spread with heavy knockback & slow crowd control; Mastery unlocks Storm Volley (piercing ricochet side-arrows)">
+            <span class="fm-key">2</span>
+            <svg class="fm-icon" viewBox="0 0 28 24" fill="none" aria-hidden="true">
+              <circle cx="14" cy="6" r="2.6" fill="#E8FFF5"/>
+              <circle cx="8.5" cy="12" r="2.5" fill="#A6FFDC"/>
+              <circle cx="19.5" cy="12" r="2.5" fill="#A6FFDC"/>
+              <circle cx="4" cy="18" r="2.4" fill="#72FFC8"/>
+              <circle cx="24" cy="18" r="2.4" fill="#72FFC8"/>
+              <path d="M9 5L4 2M19 5L24 2" stroke="#B8FFE4" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span class="fm-label">WEDGE</span>
+            <span class="fm-mastery-bar"><span class="fm-mastery-fill"></span></span>
+          </button>
+          <button id="btn-formation-column" class="formation-btn column" type="button" data-formation="column" aria-pressed="false" aria-label="Concentrated Column formation — ultra-fast fire rate, massive boss DPS and Focus Fire mastery (Key 3)" title="Concentrated Column (3) — Ultra-fast high-velocity stream with massive single-target & boss DPS; Mastery unlocks Focus Fire (armour-piercing bolts + vulnerability crits)">
+            <span class="fm-key">3</span>
+            <svg class="fm-icon" viewBox="0 0 28 24" fill="none" aria-hidden="true">
+              <path d="M14 1.5L10.5 6H17.5L14 1.5Z" fill="#FFF3B0"/>
+              <circle cx="11.5" cy="10" r="2.3" fill="#FFE680"/>
+              <circle cx="16.5" cy="10" r="2.3" fill="#FFE680"/>
+              <circle cx="11.5" cy="15.2" r="2.3" fill="#FFC847"/>
+              <circle cx="16.5" cy="15.2" r="2.3" fill="#FFC847"/>
+              <circle cx="11.5" cy="20.4" r="2.3" fill="#FFA629"/>
+              <circle cx="16.5" cy="20.4" r="2.3" fill="#FFA629"/>
+            </svg>
+            <span class="fm-label">COLUMN</span>
+            <span class="fm-mastery-bar"><span class="fm-mastery-fill"></span></span>
+          </button>
+        </div>
+
+        <div class="ability-slot">
+          <button id="btn-ability-shield" class="ability-btn shield" type="button" aria-label="Defensive Shield (E or Shift)">
+            <svg class="ab-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <path d="M18 4L30 9V17.5C30 24.4 24.9 30.2 18 32C11.1 30.2 6 24.4 6 17.5V9L18 4Z" fill="rgba(162,240,255,0.28)" stroke="#E6FBFF" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M18 9V27M11 16H25" stroke="#9EEFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+            </svg>
+            <span class="ab-name">SHIELD</span>
+            <span id="shield-cd-sweep" class="ab-cd-sweep"></span>
+            <span id="shield-cd-text" class="ab-cd-text"></span>
+          </button>
+          <span class="ab-key">E / SHIFT</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Brief Arena Modifier Banner at start of every 20th stage -->
+    <div id="modifier-banner" class="hidden">
+      <div class="mod-banner-kicker">ARENA MODIFIER ACTIVE</div>
+      <div id="mod-banner-title">SHIFTING OBSIDIAN BARRIERS</div>
+      <div id="mod-banner-desc">Sliding volcanic walls patrol the bridge — weave past them!</div>
+    </div>
+
+    <!-- Title Overlay over live animated 3D bridge -->
+    <div id="overlay-title" class="overlay">
+      <div class="title-banner">
+        <h1 class="title-logo">CENTURY BLAST<br>ARENA</h1>
+        <div class="title-sub-pill">
+          <span id="title-stage-label">Stage 1 / 100</span>
+          <span>•</span>
+          <span id="title-biome-label">Stone Bridge</span>
+          <span>•</span>
+          <span><span class="coin-dot" style="width:12px;height:12px;vertical-align:-1px;margin-right:4px"></span><span id="title-coins-val">0</span></span>
+        </div>
+      </div>
+
+      <div class="title-bottom">
+        <div class="upgrade-groups">
+          <div class="upg-group troop">
+            <div class="upg-group-label">TROOP UPGRADES</div>
+            <div class="upgrade-bar">
+              <button class="upg-btn" type="button" data-upgrade="startSquad" title="Increase starting archer squad size">
+                <span class="upg-name">Start Squad</span>
+                <span class="upg-lvl">Lv.1</span>
+                <span class="upg-cost">35g</span>
+              </button>
+              <button class="upg-btn" type="button" data-upgrade="troopArmour" title="Reduce incoming squad damage (+4% armour per level)">
+                <span class="upg-name">Troop Armour</span>
+                <span class="upg-lvl">Lv.1</span>
+                <span class="upg-cost">45g</span>
+              </button>
+              <button class="upg-btn" type="button" data-upgrade="reinforce" title="Bonus archers from positive gates &amp; unit crates">
+                <span class="upg-name">Reinforcements</span>
+                <span class="upg-lvl">Lv.1</span>
+                <span class="upg-cost">55g</span>
+              </button>
+            </div>
+          </div>
+          <div class="upg-group weapon">
+            <div class="upg-group-label">WEAPON UPGRADES</div>
+            <div class="upgrade-bar">
+              <button class="upg-btn" type="button" data-upgrade="damage" title="Increase arrow damage (+22% per level)">
+                <span class="upg-name">Arrow Damage</span>
+                <span class="upg-lvl">Lv.1</span>
+                <span class="upg-cost">35g</span>
+              </button>
+              <button class="upg-btn" type="button" data-upgrade="fireRate" title="Increase volley fire rate (+12% per level)">
+                <span class="upg-name">Fire Rate</span>
+                <span class="upg-lvl">Lv.1</span>
+                <span class="upg-cost">45g</span>
+              </button>
+              <button class="upg-btn" type="button" data-upgrade="multiShot" title="Extra volley arrows, +6% volley power &amp; +1 pierce every 3 levels">
+                <span class="upg-name">Volley Pierce</span>
+                <span class="upg-lvl">Lv.1</span>
+                <span class="upg-cost">60g</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="cta-row">
+          <button id="btn-start" class="btn-primary" type="button">START BATTLE</button>
+        </div>
+        <div class="cta-row">
+          <button id="btn-title-endless" class="btn-endless" type="button">∞ ENDLESS SURVIVAL</button>
+          <button id="btn-title-boss-rush" class="btn-boss-rush" type="button">★ BOSS RUSH</button>
+        </div>
+        <div class="cta-row">
+          <button id="btn-title-stages" class="btn-secondary" type="button" style="flex:1;min-height:46px;font-size:17px;">100 STAGES</button>
+          <button id="btn-title-qa" class="btn-secondary" type="button" style="flex:0 0 auto;min-height:46px;font-size:16px;padding:10px 14px;">QA BOT</button>
+        </div>
+        <div id="title-control-hint" class="control-hint">A / D or Drag to steer • Space/Q: Rain • E/Shift: Shield</div>
+      </div>
+    </div>
+
+    <!-- Milestone Rare Tactical Squad Perk Selection Modal (every 10th stage / every 5th Endless wave) -->
+    <div id="overlay-perk-select" class="overlay overlay-dim hidden" role="dialog" aria-modal="true" aria-labelledby="perk-modal-heading">
+      <div class="perk-modal-panel">
+        <div id="perk-milestone-kicker" class="perk-kicker">★ STAGE 10 MILESTONE ★</div>
+        <h2 id="perk-modal-heading" class="perk-heading">TACTICAL SQUAD PERK</h2>
+        <p id="perk-modal-sub" class="perk-sub">Choose 1 rare passive buff to empower your archer squad</p>
+        <div id="perk-cards-wrap"></div>
+      </div>
+    </div>
+
+    <!-- Stage Clear Overlay -->
+    <div id="overlay-clear" class="overlay overlay-dim hidden">
+      <div class="result-panel">
+        <h2 id="clear-heading" class="result-title">STAGE 1 CLEARED!</h2>
+        <p id="clear-sub" class="result-sub">Stone Bridge • 12 Archers Standing</p>
+        <div id="clear-reward" class="reward-pill">+185 Gold</div>
+        <div id="clear-perks-strip" class="hidden" aria-label="Active Tactical Squad Perks"></div>
+        <div class="upgrade-groups">
+          <div class="upg-group troop">
+            <div class="upg-group-label">TROOP UPGRADES</div>
+            <div class="upgrade-bar">
+              <button class="upg-btn" type="button" data-upgrade="startSquad" title="Increase starting archer squad size">
+                <span class="upg-name">Start Squad</span>
+                <span class="upg-lvl">Lv.1</span>
+                <span class="upg-cost">35g</span>
+              </button>
+              <button class="upg-btn" type="button" data-upgrade="troopArmour" title="Reduce incoming squad damage (+4% armour per level)">
+                <span class="upg-name">Troop Armour</span>
+                <span class="upg-lvl">Lv.1</span>
+                <span class="upg-cost">45g</span>
+              </button>
+              <button class="upg-btn" type="button" data-upgrade="reinforce" title="Bonus archers from positive gates &amp; unit crates">
+                <span class="upg-name">Reinforcements</span>
+                <span class="upg-lvl">Lv.1</span>
+                <span class="upg-cost">55g</span>
+              </button>
+            </div>
+          </div>
+          <div class="upg-group weapon">
+            <div class="upg-group-label">WEAPON UPGRADES</div>
+            <div class="upgrade-bar">
+              <button class="upg-btn" type="button" data-upgrade="damage" title="Increase arrow damage (+22% per level)">
+                <span class="upg-name">Arrow Damage</span>
+                <span class="upg-lvl">Lv.1</span>
+                <span class="upg-cost">35g</span>
+              </button>
+              <button class="upg-btn" type="button" data-upgrade="fireRate" title="Increase volley fire rate (+12% per level)">
+                <span class="upg-name">Fire Rate</span>
+                <span class="upg-lvl">Lv.1</span>
+                <span class="upg-cost">45g</span>
+              </button>
+              <button class="upg-btn" type="button" data-upgrade="multiShot" title="Extra volley arrows, +6% volley power &amp; +1 pierce every 3 levels">
+                <span class="upg-name">Volley Pierce</span>
+                <span class="upg-lvl">Lv.1</span>
+                <span class="upg-cost">60g</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="cta-row">
+          <button id="btn-next-stage" class="btn-primary" type="button">STAGE 2</button>
+          <button id="btn-clear-stages" class="btn-secondary" type="button">STAGES</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage Failed / Endless Survival Summary Overlay -->
+    <div id="overlay-fail" class="overlay overlay-dim hidden">
+      <div class="result-panel fail">
+        <h2 id="fail-heading" class="result-title">STAGE FAILED</h2>
+        <div id="fail-new-best" class="endless-best-badge hidden">★ NEW PERSONAL BEST! ★</div>
+        <p id="fail-sub" class="result-sub">Your squad was overwhelmed.</p>
+        <div id="fail-endless-stats" class="endless-summary-grid hidden">
+          <div class="endless-stat-card">
+            <span id="fail-waves-val" class="endless-stat-val">0</span>
+            <span class="endless-stat-lbl">Waves Survived</span>
+          </div>
+          <div class="endless-stat-card">
+            <span id="fail-kills-val" class="endless-stat-val">0</span>
+            <span class="endless-stat-lbl">Enemies Defeated</span>
+          </div>
+          <div class="endless-stat-card best">
+            <span id="fail-best-val" class="endless-stat-val">0</span>
+            <span class="endless-stat-lbl">Best Wave</span>
+          </div>
+        </div>
+        <div class="cta-row">
+          <button id="btn-retry" class="btn-primary" type="button">RETRY STAGE</button>
+          <button id="btn-fail-title" class="btn-secondary" type="button">UPGRADES</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 100-Stage Selector Drawer -->
+    <div id="stage-drawer" class="hidden">
+      <div class="drawer-box">
+        <div class="drawer-head">
+          <h3 class="drawer-title">SELECT MODE &amp; STAGE</h3>
+          <button id="btn-close-drawer" class="icon-btn" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="endless-drawer-section">
+          <div class="endless-drawer-info">
+            <span class="endless-drawer-title">∞ ENDLESS SURVIVAL</span>
+            <span id="drawer-endless-best" class="endless-drawer-sub">Infinite escalating waves &amp; bosses • Best: Wave 0</span>
+          </div>
+          <button id="btn-drawer-endless" class="btn-endless endless-drawer-btn" type="button">PLAY</button>
+        </div>
+        <div class="boss-rush-section">
+          <div class="boss-rush-head">
+            <span class="boss-rush-label">★ BOSS RUSH QUICK-JUMP</span>
+            <span class="boss-rush-sub">Instant battle-ready squad</span>
+          </div>
+          <div id="boss-rush-strip"></div>
+        </div>
+        <div id="stage-grid"></div>
+      </div>
+    </div>
+
+    <!-- Auto-Play / QA Bot Panel -->
+    <div id="qa-drawer" class="hidden">
+      <div class="qa-box">
+        <div class="drawer-head">
+          <h3 class="drawer-title">AUTO-PLAY &amp; QA BOT</h3>
+          <button id="btn-close-qa" class="icon-btn" type="button" aria-label="Close QA panel">✕</button>
+        </div>
+        <div class="qa-controls-row">
+          <button id="btn-qa-toggle" class="qa-toggle-btn" type="button">START AUTO-PLAY</button>
+          <label class="qa-check-label">
+            <input id="chk-qa-advance" type="checkbox" checked />
+            <span>Auto-Advance</span>
+          </label>
+        </div>
+        <div class="qa-speed-row" role="group" aria-label="Auto-Play Bot Speed">
+          <span class="qa-speed-lbl">BOT SPEED</span>
+          <button id="btn-qa-speed-1" class="qa-speed-btn active" type="button" data-qa-speed="1" aria-pressed="true">1x</button>
+          <button id="btn-qa-speed-2" class="qa-speed-btn" type="button" data-qa-speed="2" aria-pressed="false">2x</button>
+          <button id="btn-qa-speed-5" class="qa-speed-btn" type="button" data-qa-speed="5" aria-pressed="false">5x</button>
+          <button id="btn-qa-speed-10" class="qa-speed-btn" type="button" data-qa-speed="10" aria-pressed="false">10x</button>
+        </div>
+        <div class="qa-stats-grid">
+          <div class="qa-stat"><span class="qa-stat-lbl">Status</span><span id="qa-stat-status" class="qa-stat-val">IDLE</span></div>
+          <div class="qa-stat"><span class="qa-stat-lbl">FPS</span><span id="qa-stat-fps" class="qa-stat-val">60</span></div>
+          <div class="qa-stat"><span class="qa-stat-lbl">Cleared</span><span id="qa-stat-cleared" class="qa-stat-val">0</span></div>
+          <div class="qa-stat"><span class="qa-stat-lbl">Events</span><span id="qa-stat-events" class="qa-stat-val">0</span></div>
+          <div class="qa-stat"><span class="qa-stat-lbl">Issues</span><span id="qa-stat-issues" class="qa-stat-val">0</span></div>
+        </div>
+        <div class="qa-download-row">
+          <button id="btn-qa-dl-json" class="qa-mini-btn gold" type="button">⬇ JSON LOG</button>
+          <button id="btn-qa-dl-txt" class="qa-mini-btn gold" type="button">⬇ TXT LOG</button>
+          <button id="btn-qa-dl-shots" class="qa-mini-btn" type="button" disabled>⬇ SCREENSHOTS (0)</button>
+          <button id="btn-qa-snap" class="qa-mini-btn" type="button">SNAP FRAME</button>
+          <button id="btn-qa-clear" class="qa-mini-btn" type="button">CLEAR</button>
+        </div>
+        <div class="qa-section-title">CAPTURED SCREENSHOTS</div>
+        <div id="qa-shots-list" class="qa-shots-list">
+          <span style="font-size:12px;color:#8cb8e6;">No issue screenshots captured yet.</span>
+        </div>
+        <div class="qa-section-title">LIVE QA EVENT LOG</div>
+        <div id="qa-log-list" class="qa-log-list">
+          <span style="color:#8cb8e6;">Start Auto-Play to record gameplay telemetry and detect issues.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+﻿/* AI Online sign-in + cloud save for Swarms of Surge. One small request about every 20 s at most; the game itself runs on the phone. */
+(function () {
+  var API = 'https://connect-mike.aionline.org.uk', GAME = 'century_blast', SAVEKEY = 'century_blast_save_v1', STORE = API + '/store';
+  var PK = 'ad_pending', TK = 'ad_game_token', VK = 'ad_save_ver', TSK = 'ad_save_ts', LK = 'ad_last_sent', NK = 'ad_user_name';
+  var started = false;
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
+  function req(method, path, body, tok) {
+    var h = { 'Content-Type': 'application/json' }; if (tok) h.Authorization = 'Bearer ' + tok;
+    return fetch(API + path, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; });
+    });
+  }
+  function openUrl(u) { try { if (window.Android && Android.openExternal) { Android.openExternal(u); return; } window.open(u, '_blank'); } catch (e) { location.href = u; } }
+  function startGame() {
+    if (started) return; started = true;
+    // Start only while the page is visible and focused (after a first sign-in the app/tab may still be in the background).
+    function boot3d() {
+      var s = document.createElement('script'); s.type = 'module'; s.src = 'dist/bundle.js'; document.body.appendChild(s);
+      addAccountButton();
+      try {
+        var cm = document.getElementById('overlay-clear'), last = cm && !cm.classList.contains('hidden');
+        if (cm) new MutationObserver(function () {
+          var vis = !cm.classList.contains('hidden');
+          if (vis && !last) setTimeout(function () { try { if (window.Android && Android.showInterstitial) Android.showInterstitial('stage_cleared', ''); } catch (e) {} }, 1500);
+          last = vis;
+        }).observe(cm, { attributes: true, attributeFilter: ['class'] });
+      } catch (e) {}
+      [150, 600, 1500, 3000].forEach(function (ms) { setTimeout(function () { try { window.dispatchEvent(new Event('resize')); } catch (e) {} }, ms); });
+    }
+    function okNow() { return document.visibilityState === 'visible' && (!document.hasFocus || document.hasFocus()); }
+    if (okNow()) { requestAnimationFrame(function () { setTimeout(boot3d, 250); }); }
+    else { var t = setInterval(function () { if (okNow()) { clearInterval(t); requestAnimationFrame(function () { setTimeout(boot3d, 400); }); } }, 200); }
+  }
+
+  // ---------- sign-in screen ----------
+  var gate = document.createElement('div');
+  gate.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 30%,#14234d,#05070f);color:#fff;font-family:system-ui,sans-serif;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px';
+  gate.innerHTML = '<div style="font-size:34px;font-weight:800;letter-spacing:2px">CENTURY BLAST ARENA</div>' +
+    '<div style="opacity:.8;margin:10px 0 26px">Sign in to play. Your progress is saved to your account, so you can continue on any of your devices.</div>' +
+    '<button id="adSignIn" style="font-size:20px;padding:14px 34px;border:0;border-radius:12px;background:#fff;color:#222;font-weight:700">Sign in with Google</button>' +
+    '<div id="adMsg" style="margin-top:18px;min-height:22px;opacity:.85"></div>' +
+    '<button id="adMore" style="margin-top:26px;background:none;border:1px solid #ffffff55;color:#fff;border-radius:10px;padding:10px 22px;font-size:15px">More games from AI Online</button>';
+  function msg(t) { var m = gate.querySelector('#adMsg'); if (m) m.textContent = t; }
+  function showGate() { if (!gate.parentNode) document.body.appendChild(gate); gate.style.display = 'flex'; }
+  function hideGate() { gate.style.display = 'none'; }
+  gate.querySelector('#adMore').onclick = function () { openUrl(STORE); };
+
+  var polling = false, pollTimer = null;
+  function pollCode(code, t0) {
+    if (polling) return; polling = true;
+    var tries = 0;
+    pollTimer = setInterval(function () {
+      tries++; if (tries > 700 || Date.now() - t0 > 28 * 60 * 1000) { clearInterval(pollTimer); polling = false; ls(PK, null); msg('Timed out. Tap Sign in again.'); return; }
+      req('GET', '/api/game-auth/poll?code=' + code).then(function (r) {
+        if (r.body && r.body.ready && r.body.token) { clearInterval(pollTimer); polling = false; ls(PK, null); ls(TK, r.body.token); msg('Signed in!'); afterLogin(); }
+      }).catch(function () {});
+    }, 1500);
+  }
+  function startSignIn() {
+    if (polling) { var pc = null; try { pc = JSON.parse(ls(PK)); } catch (e) {} if (pc) openUrl(API + '/api/game-auth/start?game=' + GAME + '&code=' + pc.code); return; }
+    var a = new Uint8Array(24); (window.crypto || window.msCrypto).getRandomValues(a);
+    var code = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    var now = Date.now(); ls(PK, JSON.stringify({ code: code, t: now }));
+    openUrl(API + '/api/game-auth/start?game=' + GAME + '&code=' + code);
+    msg('Finish signing in in your browser...');
+    pollCode(code, now);
+  }
+  function resumePending() {
+    var pc = null; try { pc = JSON.parse(ls(PK)); } catch (e) {}
+    if (pc && pc.code && Date.now() - pc.t < 28 * 60 * 1000 && !ls(TK)) { msg('Finishing your sign-in...'); pollCode(pc.code, pc.t); }
+  }
+  gate.querySelector('#adSignIn').onclick = startSignIn;
+
+  // ---------- cloud save ----------
+  function localSave() { return ls(SAVEKEY); }
+  function pull(tok, then) {
+    req('GET', '/api/games/' + GAME + '/save', null, tok).then(function (r) {
+      if (r.status === 401) { ls(TK, null); showGate(); msg('Please sign in again.'); return; }
+      var b = r.body || {};
+      if (b.exists && b.data && typeof b.data.schemaVersion === 'number') {
+        var srvT = Date.parse(b.updated_at) || 0, locT = parseInt(ls(TSK) || '0', 10) || 0, loc = localSave();
+        ls(VK, String(b.version));
+        if (!loc || srvT > locT) { var txt = JSON.stringify(b.data); ls(SAVEKEY, txt); ls(LK, txt); ls(TSK, String(srvT)); }
+      } else if (!b.exists) { ls(VK, '0'); }
+      if (then) then();
+    }).catch(function () { if (then) then(); });
+  }
+  var busy = false;
+  function push(force, cb) {
+    var tok = ls(TK), cur = localSave();
+    if (!tok || !cur || busy) { if (cb) cb(false); return; }
+    if (!force && cur === ls(LK)) { if (cb) cb(true); return; }
+    var data; try { data = JSON.parse(cur); } catch (e) { if (cb) cb(false); return; }
+    if (!data || typeof data.schemaVersion !== 'number') { if (cb) cb(false); return; }
+    busy = true;
+    req('PUT', '/api/games/' + GAME + '/save', { data: data, baseVersion: parseInt(ls(VK) || '0', 10) || 0 }, tok).then(function (r) {
+      busy = false;
+      if (r.status === 200 && r.body && r.body.ok) { ls(VK, String(r.body.version)); ls(LK, cur); ls(TSK, String(Date.now())); if (cb) cb(true); }
+      else if (r.status === 401) { ls(TK, null); if (cb) cb(false); }
+      else if (r.status === 409) { req('GET', '/api/games/' + GAME + '/save', null, tok).then(function (g) { if (g.body && g.body.version !== undefined) ls(VK, String(g.body.version)); if (cb) cb(false); }); }
+      else if (cb) cb(false);
+    }).catch(function () { busy = false; if (cb) cb(false); });
+  }
+  function fetchName(tok) {
+    req('GET', '/api/games/me', null, tok).then(function (r) {
+      if (r.status === 401) { ls(TK, null); showGate(); msg('Please sign in again.'); return; }
+      if (r.status === 200 && r.body && r.body.name) ls(NK, String(r.body.name));
+    }).catch(function () {});
+  }
+  function afterLogin() { fetchName(ls(TK)); pull(ls(TK), function () { push(true); hideGate(); startGame(); }); }
+
+  // ---------- account button: logout / switch player ----------
+  function wipeLocal() { [TK, VK, TSK, LK, NK, PK, SAVEKEY].forEach(function (k) { ls(k, null); }); }
+  function signOut(thenSwitch) {
+    push(true, function (ok) {
+      if (!ok && !confirm('Your latest progress could not be uploaded (offline?). Sign out anyway? Unsent progress on this phone will be lost.')) return;
+      wipeLocal();
+      if (thenSwitch) { try { sessionStorage.setItem('ad_switch', '1'); } catch (e) {} }
+      location.reload();
+    });
+  }
+  function addAccountButton() {
+    var b = document.createElement('button');
+    b.textContent = '\u{1F464}';
+    b.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:2147482000;width:34px;height:34px;border-radius:17px;border:1px solid #ffffff55;background:#00000066;color:#fff;font-size:16px;padding:0;opacity:.55';
+    var panel = document.createElement('div');
+    panel.style.cssText = 'position:fixed;left:6px;bottom:46px;z-index:2147482001;display:none;background:#0d1530f2;color:#fff;border:1px solid #ffffff44;border-radius:12px;padding:12px;font-family:system-ui,sans-serif;font-size:14px;min-width:190px';
+    function row(t, fn) { var x = document.createElement('button'); x.textContent = t; x.style.cssText = 'display:block;width:100%;margin-top:8px;padding:9px;border-radius:8px;border:0;background:#1d9bf0;color:#fff;font-size:14px;font-weight:600'; x.onclick = fn; panel.appendChild(x); }
+    var who = document.createElement('div'); who.style.cssText = 'opacity:.85;word-break:break-all'; panel.appendChild(who);
+    row('Switch player', function () { signOut(true); });
+    row('Log out', function () { signOut(false); });
+    b.onclick = function () { who.textContent = 'Signed in as ' + (ls(NK) || 'your account'); panel.style.display = panel.style.display === 'none' ? 'block' : 'none'; };
+    document.body.appendChild(b); document.body.appendChild(panel);
+  }
+
+  // ---------- start ----------
+  function boot() {
+    document.body.appendChild(gate);
+    var tok = ls(TK);
+    if (!tok) {
+      showGate(); resumePending();
+      try { if (sessionStorage.getItem('ad_switch')) { sessionStorage.removeItem('ad_switch'); startSignIn(); } } catch (e) {}
+      return;
+    }
+    fetchName(tok);
+    var done = false, go = function () { if (done) return; done = true; startGame(); };
+    pull(tok, go); setTimeout(go, 3500); // cached sign-in: the game still opens without internet
+  }
+  setInterval(function () { push(false); }, 20000);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) push(false); else if (!ls(TK) && !started) resumePending(); });
+  if (document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
+})();
+
+
+</script>
+</body>
+</html>
