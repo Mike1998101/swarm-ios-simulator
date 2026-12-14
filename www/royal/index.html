@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="pillowfort:mobile-ready" content="portrait">
+  <title>Royal Tactics Clash</title>
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Subtle checkered ambient backdrop -->
+    <div class="ambient-checker" aria-hidden="true"></div>
+
+    <!-- ==================== TITLE SCREEN ==================== -->
+    <section id="title-screen" class="screen title-screen active">
+      <div class="title-topbar">
+        <div class="title-badge">
+          <span class="badge-dot"></span>
+          <span id="title-puzzles-badge">0 / 30 Puzzles · 0 / 14 Lessons</span>
+        </div>
+        <div class="title-top-actions">
+          <button id="btn-title-theme" class="icon-btn" title="Toggle Light / Dark Theme" aria-label="Toggle Light or Dark Theme">
+            <span class="icon-glyph" id="title-theme-icon">☀</span>
+          </button>
+          <button id="btn-title-music" class="icon-btn" title="Toggle Classical Music" aria-label="Toggle Classical Music">
+            <span class="icon-glyph" id="title-music-icon">♪</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="title-hero">
+        <div class="crest-emblem" aria-hidden="true">
+          <svg viewBox="0 0 45 45" width="44" height="44">
+            <g stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18" fill="#ffffff" />
+              <path d="M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10" fill="#ffffff" />
+              <circle cx="9" cy="25.5" r="0.8" fill="#0f172a" />
+              <circle cx="14.5" cy="15.5" r="1.1" fill="#0f172a" />
+            </g>
+          </svg>
+        </div>
+        <h1 class="game-title">ROYAL TACTICS CLASH</h1>
+        <p class="game-subtitle">Classic Chess, Guided Lessons &amp; Grandmaster Puzzles</p>
+      </div>
+
+      <!-- Setup pill bar for Play vs Computer -->
+      <div class="title-setup-card">
+        <div class="setup-row">
+          <span class="setup-label">Difficulty</span>
+          <div class="segmented" id="seg-difficulty" role="group" aria-label="Computer Difficulty">
+            <button class="seg-btn" data-val="beginner">Beginner</button>
+            <button class="seg-btn active" data-val="intermediate">Intermediate</button>
+            <button class="seg-btn" data-val="advanced">Advanced</button>
+          </div>
+        </div>
+        <div class="setup-row">
+          <span class="setup-label">Play As</span>
+          <div class="segmented" id="seg-side" role="group" aria-label="Choose Side">
+            <button class="seg-btn active" data-val="w">♔ White</button>
+            <button class="seg-btn" data-val="random">⇄ Random</button>
+            <button class="seg-btn" data-val="b">♚ Black</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="title-menu-grid">
+        <button id="btn-play-computer" class="mode-btn primary-cta">
+          <span class="mode-icon">♞</span>
+          <span class="mode-text">
+            <strong>Play vs Computer</strong>
+            <small id="title-computer-sub">Stage 2 · Intermediate (1150)</small>
+          </span>
+        </button>
+
+        <button id="btn-daily-puzzle" class="mode-btn daily-cta">
+          <span class="mode-icon daily-icon">🔥</span>
+          <span class="mode-text">
+            <span class="daily-card-head">
+              <strong>Daily Puzzle</strong>
+              <span id="title-daily-status" class="daily-status-pill">New!</span>
+            </span>
+            <small id="title-daily-sub">14 Dec 2026 · 🔥 0 Day Streak · Best 0</small>
+          </span>
+        </button>
+
+        <button id="btn-lessons" class="mode-btn lesson-cta">
+          <span class="mode-icon owl-icon">
+            <img src="assets/owl_coach.png" alt="Coach Quill" class="owl-thumb">
+          </span>
+          <span class="mode-text">
+            <strong>Guided Lessons</strong>
+            <small>14 voiced stages · Coach Quill</small>
+          </span>
+        </button>
+
+        <button id="btn-puzzles" class="mode-btn">
+          <span class="mode-icon">🧩</span>
+          <span class="mode-text">
+            <strong>Chess Puzzles</strong>
+            <small>30 stages &amp; GM studies</small>
+          </span>
+        </button>
+
+        <button id="btn-pass-play" class="mode-btn">
+          <span class="mode-icon">👥</span>
+          <span class="mode-text">
+            <strong>Pass &amp; Play</strong>
+            <small>Local 2-player match</small>
+          </span>
+        </button>
+
+        <button id="btn-open-settings" class="mode-btn">
+          <span class="mode-icon">⚙</span>
+          <span class="mode-text">
+            <strong>Customise</strong>
+            <small>Piece sets, boards &amp; audio</small>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== GAMEPLAY SCREEN ==================== -->
+    <section id="game-screen" class="screen game-screen">
+      <!-- Top Navigation Bar -->
+      <header class="game-topbar">
+        <button id="btn-back-menu" class="icon-btn" title="Main Menu" aria-label="Back to Main Menu">←</button>
+        <div class="topbar-title-wrap">
+          <span id="game-mode-title" class="topbar-title">ROYAL TACTICS CLASH</span>
+          <span id="game-mode-sub" class="topbar-sub">Play vs Computer</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-game-theme" class="icon-btn" title="Toggle Theme" aria-label="Toggle Light or Dark Theme">☀</button>
+          <button id="btn-game-music" class="icon-btn" title="Toggle Music" aria-label="Toggle Classical Music">♪</button>
+          <button id="btn-game-settings" class="icon-btn" title="Customise" aria-label="Open Customisation Settings">⚙</button>
+        </div>
+      </header>
+
+      <!-- Main Responsive Stage -->
+      <div class="game-stage">
+        <!-- Left / Centre Board Column -->
+        <div class="board-column">
+          <!-- Mobile / Compact Puzzle Stats Banner (shown only in puzzle mode) -->
+          <div id="puzzle-banner" class="puzzle-banner hidden">
+            <div class="pstat">
+              <span class="pstat-label">POINTS</span>
+              <span id="puzzle-points-val" class="pstat-val green">0</span>
+            </div>
+            <div class="pstat">
+              <span class="pstat-label">STAGE</span>
+              <span id="puzzle-num-val" class="pstat-val">1 / 30</span>
+            </div>
+            <div class="pstat">
+              <span class="pstat-label">RATING</span>
+              <span id="puzzle-diff-badge" class="diff-badge easy">Easy · 800</span>
+            </div>
+            <div class="pstat">
+              <span class="pstat-label">TIME</span>
+              <span id="puzzle-timer-val" class="pstat-val mono">00:00</span>
+            </div>
+          </div>
+
+          <!-- Daily Puzzle Banner (shown in daily mode) -->
+          <div id="daily-banner" class="daily-banner hidden">
+            <div class="daily-banner-top">
+              <div class="daily-banner-meta">
+                <span id="daily-date-pill" class="daily-date-pill">📅 14 Dec 2026</span>
+                <span id="daily-diff-badge" class="diff-badge medium compact">Medium · 1220</span>
+                <span id="daily-solved-badge" class="daily-status-pill">Unsolved</span>
+              </div>
+              <button id="btn-daily-rewards-mobile" class="daily-rewards-chip" title="View Streak Rewards">
+                🎁 Rewards
+              </button>
+            </div>
+            <div class="daily-banner-bottom">
+              <span id="daily-streak-banner" class="daily-streak-text">🔥 0 Day Streak</span>
+              <span id="daily-best-banner" class="daily-best-text">Best: 0 Days</span>
+              <span id="daily-next-reward-mini" class="daily-next-mini">Next: 3d Board</span>
+            </div>
+          </div>
+
+          <!-- Coach Quill Lesson Banner (shown in lesson mode on mobile/narrow & compact views) -->
+          <div id="lesson-banner" class="lesson-banner hidden">
+            <div id="mobile-coach-avatar" class="coach-avatar-wrap">
+              <img src="assets/owl_coach.png" alt="Coach Quill">
+            </div>
+            <div class="lesson-banner-body">
+              <div class="lesson-banner-top">
+                <span class="coach-name-tag">Coach Quill</span>
+                <span id="lesson-banner-diff" class="diff-badge easy compact">Easy</span>
+                <button id="btn-lesson-voice-mobile" class="voice-btn" title="Replay or stop Coach Quill’s voice" aria-label="Replay or stop Coach Quill voice">🔊</button>
+                <span id="lesson-banner-step" class="lesson-step-pill">Stage 1/14 · 1/2</span>
+              </div>
+              <p id="lesson-banner-speech" class="lesson-banner-speech">
+                Hoo-hoo! Let’s learn a clever chess tactic together.
+              </p>
+            </div>
+          </div>
+
+          <!-- Compact Move Strip (shown in non-puzzle/lesson modes on mobile/narrow) -->
+          <div id="move-strip-wrap" class="move-strip-wrap">
+            <div id="move-strip" class="move-strip" aria-label="Move History"></div>
+          </div>
+
+          <!-- Top Player Bar (Opponent) -->
+          <div id="top-player-bar" class="player-bar">
+            <div class="player-id">
+              <div id="top-avatar" class="player-avatar">♚</div>
+              <div class="player-meta">
+                <div class="player-name-row">
+                  <span id="top-name" class="player-name">Computer (Intermediate)</span>
+                  <span id="top-turn-dot" class="turn-dot"></span>
+                </div>
+                <div class="captured-row">
+                  <span id="top-captured" class="captured-pieces"></span>
+                  <span id="top-material" class="material-adv"></span>
+                </div>
+              </div>
+            </div>
+            <div id="top-status-pill" class="status-tag"></div>
+          </div>
+
+          <!-- Chessboard Canvas Container -->
+          <div id="board-frame" class="board-frame">
+            <canvas id="board-canvas" aria-label="Chessboard"></canvas>
+            <!-- Promotion Overlay -->
+            <div id="promo-overlay" class="board-overlay hidden">
+              <div class="promo-card">
+                <h3 class="overlay-title">Promote Pawn</h3>
+                <div id="promo-choices" class="promo-choices"></div>
+              </div>
+            </div>
+            <!-- Game Over / Post-Match Statistics Overlay -->
+            <div id="gameover-overlay" class="board-overlay hidden">
+              <div class="gameover-card">
+                <div id="gameover-icon" class="gameover-icon">♔</div>
+                <h2 id="gameover-title" class="overlay-title">Checkmate!</h2>
+                <p id="gameover-desc" class="overlay-desc">White wins the match.</p>
+                <div id="postmatch-stats" class="postmatch-stats hidden" aria-label="Post-Match Statistics"></div>
+                <div class="overlay-btns">
+                  <button id="btn-next-stage" class="action-pill primary hidden">Next Stage →</button>
+                  <button id="btn-play-again" class="action-pill primary">Play Again</button>
+                  <button id="btn-gameover-menu" class="action-pill">Main Menu</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Player Bar (Human / Active Player) -->
+          <div id="bottom-player-bar" class="player-bar">
+            <div class="player-id">
+              <div id="bottom-avatar" class="player-avatar">♔</div>
+              <div class="player-meta">
+                <div class="player-name-row">
+                  <span id="bottom-name" class="player-name">You (White)</span>
+                  <span id="bottom-turn-dot" class="turn-dot"></span>
+                </div>
+                <div class="captured-row">
+                  <span id="bottom-captured" class="captured-pieces"></span>
+                  <span id="bottom-material" class="material-adv"></span>
+                </div>
+              </div>
+            </div>
+            <!-- Quick action buttons (Hint & Take Back) right on the bar like reference -->
+            <div class="quick-bar-actions" id="quick-actions-standard">
+              <button id="btn-hint" class="quick-btn" title="Show Hint">💡<span>Hint</span></button>
+              <button id="btn-undo" class="quick-btn" title="Take Back Move">↩<span>Undo</span></button>
+            </div>
+            <div class="quick-bar-actions hidden" id="quick-actions-puzzle">
+              <span id="puzzle-feedback-pill" class="feedback-pill ready">Your move!</span>
+              <button id="btn-puzzle-hint" class="quick-btn" title="Puzzle Hint">💡<span>Hint</span></button>
+              <button id="btn-puzzle-next" class="quick-btn primary hidden" title="Next Stage">Next →</button>
+            </div>
+            <div class="quick-bar-actions hidden" id="quick-actions-daily">
+              <span id="daily-feedback-pill" class="feedback-pill ready">Your move!</span>
+              <button id="btn-daily-hint" class="quick-btn" title="Daily Hint">💡<span>Hint</span></button>
+              <button id="btn-daily-retry-bar" class="quick-btn" title="Retry Daily Puzzle">↻<span>Retry</span></button>
+            </div>
+            <div class="quick-bar-actions hidden" id="quick-actions-lesson">
+              <span id="lesson-feedback-pill" class="feedback-pill ready">Your move!</span>
+              <button id="btn-lesson-tip" class="quick-btn" title="Ask Coach Quill">💡<span>Tip</span></button>
+              <button id="btn-lesson-list" class="quick-btn" title="All Lessons">📖<span>Lessons</span></button>
+              <button id="btn-lesson-next" class="quick-btn primary hidden" title="Next Step">Next →</button>
+            </div>
+          </div>
+
+          <!-- Compact Auto-Bot Bar (mobile / narrow viewports, standard modes) -->
+          <div id="mobile-autobot-bar" class="mobile-autobot-bar">
+            <button id="btn-mobile-autobot" class="autobot-toggle-btn" title="Toggle Auto-Bot to finish the match">
+              <span class="autobot-dot" aria-hidden="true"></span>
+              <span class="autobot-label">Auto-Bot</span>
+            </button>
+            <div class="autobot-speeds" id="mobile-autobot-speeds" role="group" aria-label="Auto-Bot Speed">
+              <button class="speed-btn" data-speed="1">1x</button>
+              <button class="speed-btn active" data-speed="5">5x</button>
+              <button class="speed-btn" data-speed="10">10x</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side Panel (Desktop / Wide Viewports) -->
+        <aside class="side-panel">
+          <!-- Standard Game Info & Move List -->
+          <div id="side-standard-box" class="side-card">
+            <div class="side-card-header">
+              <h3 class="side-heading">Move History</h3>
+              <span id="side-turn-label" class="turn-badge">White to move</span>
+            </div>
+            <div id="move-list-table" class="move-list-table"></div>
+            <div class="side-controls-grid">
+              <button id="btn-side-hint" class="side-btn">💡 Hint</button>
+              <button id="btn-side-undo" class="side-btn">↩ Take Back</button>
+              <button id="btn-side-flip" class="side-btn">⇅ Flip Board</button>
+              <button id="btn-side-restart" class="side-btn">↻ New Game</button>
+            </div>
+            <div id="side-autobot-box" class="autobot-box">
+              <button id="btn-side-autobot" class="autobot-toggle-btn" title="Toggle Auto-Bot to finish the match">
+                <span class="autobot-dot" aria-hidden="true"></span>
+                <span class="autobot-label">Auto-Bot</span>
+              </button>
+              <div class="autobot-speeds" id="side-autobot-speeds" role="group" aria-label="Auto-Bot Speed">
+                <button class="speed-btn" data-speed="1">1x</button>
+                <button class="speed-btn active" data-speed="5">5x</button>
+                <button class="speed-btn" data-speed="10">10x</button>
+              </div>
+            </div>
+            <div id="passplay-flip-row" class="toggle-row hidden">
+              <label for="chk-autoflip-side">Auto-Flip Board</label>
+              <input type="checkbox" id="chk-autoflip-side" class="switch-input">
+            </div>
+          </div>
+
+          <!-- Puzzle Info Panel (Desktop) -->
+          <div id="side-puzzle-box" class="side-card hidden">
+            <div class="side-card-header">
+              <h3 id="side-puzzle-title" class="side-heading">Back Rank Strike</h3>
+              <span id="side-puzzle-cat" class="cat-pill">Mate in 1</span>
+            </div>
+            <div class="stage-meta-row">
+              <span id="side-puzzle-stage" class="lesson-step-pill">Stage 1 / 30</span>
+              <span id="side-puzzle-rating" class="diff-badge easy compact">Easy · 800</span>
+            </div>
+            <p id="side-puzzle-hint" class="puzzle-hint-box">Find the strongest tactical move on the board.</p>
+            <div class="puzzle-side-controls">
+              <button id="btn-puzzle-retry" class="side-btn">↻ Retry</button>
+              <button id="btn-puzzle-skip" class="side-btn">Skip →</button>
+            </div>
+            <div id="side-puzzle-unlock-box" class="puzzle-unlock-box">
+              <div class="puzzle-unlock-row">
+                <span id="puzzle-unlock-label">Next Skin: Arcane Crystal</span>
+                <span id="puzzle-unlock-count" class="lesson-step-pill">0 / 3</span>
+              </div>
+              <div class="puzzle-unlock-bar">
+                <div id="puzzle-unlock-fill" class="puzzle-unlock-fill" style="width: 0%"></div>
+              </div>
+              <button id="btn-puzzle-skins" class="side-btn">✨ Piece Set Customiser</button>
+            </div>
+          </div>
+
+          <!-- Daily Puzzle Info & Streak Rewards Panel (Desktop) -->
+          <div id="side-daily-box" class="side-card hidden">
+            <div class="side-card-header">
+              <h3 id="side-daily-title" class="side-heading">Daily Challenge</h3>
+              <span id="side-daily-cat" class="cat-pill">Combination</span>
+            </div>
+            <div class="stage-meta-row">
+              <span id="side-daily-date" class="lesson-step-pill">📅 14 Dec 2026</span>
+              <span id="side-daily-rating" class="diff-badge medium compact">Medium · 1220</span>
+            </div>
+            <div class="daily-streak-strip">
+              <div class="streak-metric">
+                <span class="streak-metric-label">CURRENT STREAK</span>
+                <span id="side-daily-streak" class="streak-metric-val fire">🔥 0 Days</span>
+              </div>
+              <div class="streak-metric">
+                <span class="streak-metric-label">BEST STREAK</span>
+                <span id="side-daily-best" class="streak-metric-val">🏆 0 Days</span>
+              </div>
+            </div>
+            <p id="side-daily-hint" class="puzzle-hint-box">Solve today’s tactical puzzle to build your Daily Streak!</p>
+            <div class="puzzle-side-controls">
+              <button id="btn-daily-retry" class="side-btn">↻ Retry</button>
+              <button id="btn-daily-side-hint" class="side-btn">💡 Hint</button>
+            </div>
+            <div class="daily-rewards-box">
+              <div class="puzzle-unlock-row">
+                <span id="daily-reward-next-label">Next Reward: Royal Amethyst</span>
+                <span id="daily-reward-next-count" class="lesson-step-pill">0 / 3d</span>
+              </div>
+              <div class="puzzle-unlock-bar">
+                <div id="daily-reward-fill" class="puzzle-unlock-fill daily-fill" style="width: 0%"></div>
+              </div>
+              <div id="side-daily-rewards-list" class="daily-rewards-list"></div>
+              <button id="btn-daily-customise" class="side-btn">✨ Open Customise</button>
+            </div>
+          </div>
+
+          <!-- Guided Lessons & Coach Quill Panel (Desktop) -->
+          <div id="side-lesson-box" class="side-card hidden">
+            <div class="coach-header">
+              <div id="side-coach-avatar" class="coach-avatar-wrap large">
+                <img src="assets/owl_coach.png" alt="Coach Quill">
+              </div>
+              <div class="coach-header-meta">
+                <div class="coach-title-row">
+                  <span class="coach-name-tag">Coach Quill</span>
+                  <span id="side-lesson-diff" class="diff-badge easy compact">Easy</span>
+                  <span id="side-lesson-cat" class="cat-pill">Basics</span>
+                </div>
+                <h3 id="side-lesson-title" class="side-heading">Piece Movement &amp; Basics</h3>
+                <div id="side-lesson-dots" class="lesson-step-dots" aria-label="Lesson Steps"></div>
+              </div>
+            </div>
+            <div id="side-coach-speech" class="coach-speech-bubble">
+              Hoo-hoo! Let’s practise together.
+            </div>
+            <div class="puzzle-side-controls">
+              <button id="btn-side-lesson-voice" class="side-btn">🔊 Replay Voice</button>
+              <button id="btn-side-lesson-tip" class="side-btn">💡 Ask Coach</button>
+              <button id="btn-side-lesson-retry" class="side-btn" style="grid-column: 1 / -1;">↻ Retry Step</button>
+            </div>
+            <div class="side-card-header">
+              <span class="modal-label">Curriculum</span>
+              <span id="side-lesson-progress" class="lesson-step-pill">0 / 14 Done</span>
+            </div>
+            <div id="side-lesson-list" class="lesson-list-scroll"></div>
+          </div>
+
+          <!-- Quick Board Colour Swatches -->
+          <div class="side-card swatches-card">
+            <h3 class="side-heading">Board Colour</h3>
+            <div class="swatch-grid" id="side-board-swatches">
+              <button class="swatch-btn" data-board="wood" title="Classic Wood">
+                <span class="swatch-preview wood"></span><span>Wood</span>
+              </button>
+              <button class="swatch-btn" data-board="green" title="Tournament Green">
+                <span class="swatch-preview green"></span><span>Green</span>
+              </button>
+              <button class="swatch-btn" data-board="slate" title="Slate">
+                <span class="swatch-preview slate"></span><span>Slate</span>
+              </button>
+              <button class="swatch-btn" data-board="ocean" title="Ocean Blue">
+                <span class="swatch-preview ocean"></span><span>Ocean</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== LESSON CURRICULUM MODAL (MOBILE / QUICK JUMP) ==================== -->
+    <div id="lessons-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lessons-modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="lessons-modal-title" class="modal-title">Guided Lessons</h2>
+          <button id="btn-close-lessons" class="icon-btn" aria-label="Close Guided Lessons">✕</button>
+        </div>
+        <div id="modal-lesson-list" class="lessons-modal-list"></div>
+      </div>
+    </div>
+
+    <!-- ==================== CUSTOMISE / SETTINGS MODAL ==================== -->
+    <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-card customise-modal">
+        <div class="modal-header">
+          <h2 id="settings-title" class="modal-title">Customise</h2>
+          <button id="btn-close-settings" class="icon-btn" aria-label="Close Customise">✕</button>
+        </div>
+
+        <div class="modal-section">
+          <div class="side-card-header">
+            <span class="modal-label">Fantasy Piece Sets</span>
+            <span id="modal-pieceset-progress" class="lesson-step-pill">0 / 30 Puzzles</span>
+          </div>
+          <div id="modal-pieceset-grid" class="pieceset-grid"></div>
+        </div>
+
+        <div class="modal-section">
+          <span class="modal-label">Interface Theme</span>
+          <div class="segmented" id="modal-theme-seg">
+            <button class="seg-btn" data-theme="dark">🌙 Dark Navy</button>
+            <button class="seg-btn" data-theme="light">☀ Light</button>
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <span class="modal-label">Board Colour</span>
+          <div class="swatch-grid" id="modal-board-swatches">
+            <button class="swatch-btn" data-board="wood">
+              <span class="swatch-preview wood"></span><span>Classic Wood</span>
+            </button>
+            <button class="swatch-btn" data-board="green">
+              <span class="swatch-preview green"></span><span>Tournament Green</span>
+            </button>
+            <button class="swatch-btn" data-board="slate">
+              <span class="swatch-preview slate"></span><span>Slate</span>
+            </button>
+            <button class="swatch-btn" data-board="ocean">
+              <span class="swatch-preview ocean"></span><span>Ocean Blue</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="modal-section toggles-list">
+          <label class="toggle-row">
+            <span>Coach Quill Voice Narration</span>
+            <input type="checkbox" id="chk-voice" class="switch-input" checked>
+          </label>
+          <div class="voice-vol-row">
+            <span>Coach Voice Volume</span>
+            <input type="range" id="rng-voice-vol" class="voice-vol-slider" min="0" max="100" step="5" value="90">
+          </div>
+          <label class="toggle-row">
+            <span>Classical Background Music</span>
+            <input type="checkbox" id="chk-music" class="switch-input" checked>
+          </label>
+          <label class="toggle-row">
+            <span>Sound Effects</span>
+            <input type="checkbox" id="chk-sfx" class="switch-input" checked>
+          </label>
+          <label class="toggle-row">
+            <span>Auto-Flip Board (Pass &amp; Play)</span>
+            <input type="checkbox" id="chk-autoflip" class="switch-input">
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-settings-done" class="action-pill primary">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== DAILY STREAK REWARDS MODAL (MOBILE / QUICK VIEW) ==================== -->
+    <div id="daily-rewards-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="daily-rewards-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="daily-rewards-title" class="modal-title">Daily Streak Rewards</h2>
+          <button id="btn-close-daily-rewards" class="icon-btn" aria-label="Close Daily Streak Rewards">✕</button>
+        </div>
+        <div class="daily-streak-strip">
+          <div class="streak-metric">
+            <span class="streak-metric-label">CURRENT STREAK</span>
+            <span id="modal-daily-streak" class="streak-metric-val fire">🔥 0 Days</span>
+          </div>
+          <div class="streak-metric">
+            <span class="streak-metric-label">BEST STREAK</span>
+            <span id="modal-daily-best" class="streak-metric-val">🏆 0 Days</span>
+          </div>
+        </div>
+        <div id="modal-daily-rewards-list" class="daily-rewards-list modal-list"></div>
+        <div class="modal-footer">
+          <button id="btn-daily-rewards-customise" class="action-pill">✨ Customise</button>
+          <button id="btn-daily-rewards-done" class="action-pill primary">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== CELEBRATORY STREAK REWARD UNLOCKED POPUP ==================== -->
+    <div id="reward-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reward-modal-title">
+      <div class="modal-card reward-celebration-card">
+        <div id="reward-modal-icon" class="reward-celebration-icon">👑</div>
+        <span id="reward-modal-badge" class="daily-status-pill solved">3-Day Streak Milestone!</span>
+        <h2 id="reward-modal-title" class="modal-title">Reward Unlocked!</h2>
+        <p id="reward-modal-desc" class="overlay-desc">
+          You’ve unlocked the exclusive Royal Amethyst board theme!
+        </p>
+        <div id="reward-modal-preview" class="reward-modal-preview"></div>
+        <div class="overlay-btns">
+          <button id="btn-reward-equip" class="action-pill primary">✨ Equip Now</button>
+          <button id="btn-reward-close" class="action-pill">Splendid!</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+﻿/* AI Online sign-in + cloud save for Swarms of Surge. One small request about every 20 s at most; the game itself runs on the phone. */
+(function () {
+  var API = 'https://connect-mike.aionline.org.uk', GAME = 'royal_tactics', SAVEKEY = 'rtc_prefs_v1', STORE = API + '/store';
+  var PK = 'ad_pending', TK = 'ad_game_token', VK = 'ad_save_ver', TSK = 'ad_save_ts', LK = 'ad_last_sent', NK = 'ad_user_name';
+  var started = false;
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
+  function req(method, path, body, tok) {
+    var h = { 'Content-Type': 'application/json' }; if (tok) h.Authorization = 'Bearer ' + tok;
+    return fetch(API + path, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; });
+    });
+  }
+  function openUrl(u) { try { if (window.Android && Android.openExternal) { Android.openExternal(u); return; } window.open(u, '_blank'); } catch (e) { location.href = u; } }
+  function startGame() {
+    if (started) return; started = true;
+    // Start only while the page is visible and focused (after a first sign-in the app/tab may still be in the background).
+    function boot3d() {
+      var s = document.createElement('script'); s.src = 'dist/bundle.js'; document.body.appendChild(s);
+      addAccountButton();
+      try {
+        var cm = document.getElementById('gameover-overlay'), last = cm && !cm.classList.contains('hidden');
+        if (cm) new MutationObserver(function () {
+          var vis = !cm.classList.contains('hidden');
+          if (vis && !last) setTimeout(function () { try { if (window.Android && Android.showInterstitial) Android.showInterstitial('stage_cleared', ''); } catch (e) {} }, 1500);
+          last = vis;
+        }).observe(cm, { attributes: true, attributeFilter: ['class'] });
+      } catch (e) {}
+      [150, 600, 1500, 3000].forEach(function (ms) { setTimeout(function () { try { window.dispatchEvent(new Event('resize')); } catch (e) {} }, ms); });
+    }
+    function okNow() { return document.visibilityState === 'visible' && (!document.hasFocus || document.hasFocus()); }
+    if (okNow()) { requestAnimationFrame(function () { setTimeout(boot3d, 250); }); }
+    else { var t = setInterval(function () { if (okNow()) { clearInterval(t); requestAnimationFrame(function () { setTimeout(boot3d, 400); }); } }, 200); }
+  }
+
+  // ---------- sign-in screen ----------
+  var gate = document.createElement('div');
+  gate.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 30%,#14234d,#05070f);color:#fff;font-family:system-ui,sans-serif;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px';
+  gate.innerHTML = '<div style="font-size:34px;font-weight:800;letter-spacing:2px">ROYAL TACTICS CLASH</div>' +
+    '<div style="opacity:.8;margin:10px 0 26px">Sign in to play. Your progress is saved to your account, so you can continue on any of your devices.</div>' +
+    '<button id="adSignIn" style="font-size:20px;padding:14px 34px;border:0;border-radius:12px;background:#fff;color:#222;font-weight:700">Sign in with Google</button>' +
+    '<div id="adMsg" style="margin-top:18px;min-height:22px;opacity:.85"></div>' +
+    '<button id="adMore" style="margin-top:26px;background:none;border:1px solid #ffffff55;color:#fff;border-radius:10px;padding:10px 22px;font-size:15px">More games from AI Online</button>';
+  function msg(t) { var m = gate.querySelector('#adMsg'); if (m) m.textContent = t; }
+  function showGate() { if (!gate.parentNode) document.body.appendChild(gate); gate.style.display = 'flex'; }
+  function hideGate() { gate.style.display = 'none'; }
+  gate.querySelector('#adMore').onclick = function () { openUrl(STORE); };
+
+  var polling = false, pollTimer = null;
+  function pollCode(code, t0) {
+    if (polling) return; polling = true;
+    var tries = 0;
+    pollTimer = setInterval(function () {
+      tries++; if (tries > 700 || Date.now() - t0 > 28 * 60 * 1000) { clearInterval(pollTimer); polling = false; ls(PK, null); msg('Timed out. Tap Sign in again.'); return; }
+      req('GET', '/api/game-auth/poll?code=' + code).then(function (r) {
+        if (r.body && r.body.ready && r.body.token) { clearInterval(pollTimer); polling = false; ls(PK, null); ls(TK, r.body.token); msg('Signed in!'); afterLogin(); }
+      }).catch(function () {});
+    }, 1500);
+  }
+  function startSignIn() {
+    if (polling) { var pc = null; try { pc = JSON.parse(ls(PK)); } catch (e) {} if (pc) openUrl(API + '/api/game-auth/start?game=' + GAME + '&code=' + pc.code); return; }
+    var a = new Uint8Array(24); (window.crypto || window.msCrypto).getRandomValues(a);
+    var code = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    var now = Date.now(); ls(PK, JSON.stringify({ code: code, t: now }));
+    openUrl(API + '/api/game-auth/start?game=' + GAME + '&code=' + code);
+    msg('Finish signing in in your browser...');
+    pollCode(code, now);
+  }
+  function resumePending() {
+    var pc = null; try { pc = JSON.parse(ls(PK)); } catch (e) {}
+    if (pc && pc.code && Date.now() - pc.t < 28 * 60 * 1000 && !ls(TK)) { msg('Finishing your sign-in...'); pollCode(pc.code, pc.t); }
+  }
+  gate.querySelector('#adSignIn').onclick = startSignIn;
+
+  // ---------- cloud save ----------
+  function localSave() { return ls(SAVEKEY); }
+  function pull(tok, then) {
+    req('GET', '/api/games/' + GAME + '/save', null, tok).then(function (r) {
+      if (r.status === 401) { ls(TK, null); showGate(); msg('Please sign in again.'); return; }
+      var b = r.body || {};
+      if (b.exists && b.data && typeof b.data.pieceSet === 'string') {
+        var srvT = Date.parse(b.updated_at) || 0, locT = parseInt(ls(TSK) || '0', 10) || 0, loc = localSave();
+        ls(VK, String(b.version));
+        if (!loc || srvT > locT) { var txt = JSON.stringify(b.data); ls(SAVEKEY, txt); ls(LK, txt); ls(TSK, String(srvT)); }
+      } else if (!b.exists) { ls(VK, '0'); }
+      if (then) then();
+    }).catch(function () { if (then) then(); });
+  }
+  var busy = false;
+  function push(force, cb) {
+    var tok = ls(TK), cur = localSave();
+    if (!tok || !cur || busy) { if (cb) cb(false); return; }
+    if (!force && cur === ls(LK)) { if (cb) cb(true); return; }
+    var data; try { data = JSON.parse(cur); } catch (e) { if (cb) cb(false); return; }
+    if (!data || typeof data.pieceSet !== 'string') { if (cb) cb(false); return; }
+    busy = true;
+    req('PUT', '/api/games/' + GAME + '/save', { data: data, baseVersion: parseInt(ls(VK) || '0', 10) || 0 }, tok).then(function (r) {
+      busy = false;
+      if (r.status === 200 && r.body && r.body.ok) { ls(VK, String(r.body.version)); ls(LK, cur); ls(TSK, String(Date.now())); if (cb) cb(true); }
+      else if (r.status === 401) { ls(TK, null); if (cb) cb(false); }
+      else if (r.status === 409) { req('GET', '/api/games/' + GAME + '/save', null, tok).then(function (g) { if (g.body && g.body.version !== undefined) ls(VK, String(g.body.version)); if (cb) cb(false); }); }
+      else if (cb) cb(false);
+    }).catch(function () { busy = false; if (cb) cb(false); });
+  }
+  function fetchName(tok) {
+    req('GET', '/api/games/me', null, tok).then(function (r) {
+      if (r.status === 401) { ls(TK, null); showGate(); msg('Please sign in again.'); return; }
+      if (r.status === 200 && r.body && r.body.name) ls(NK, String(r.body.name));
+    }).catch(function () {});
+  }
+  function afterLogin() { fetchName(ls(TK)); pull(ls(TK), function () { push(true); hideGate(); startGame(); }); }
+
+  // ---------- account button: logout / switch player ----------
+  function wipeLocal() { [TK, VK, TSK, LK, NK, PK, SAVEKEY].forEach(function (k) { ls(k, null); }); }
+  function signOut(thenSwitch) {
+    push(true, function (ok) {
+      if (!ok && !confirm('Your latest progress could not be uploaded (offline?). Sign out anyway? Unsent progress on this phone will be lost.')) return;
+      wipeLocal();
+      if (thenSwitch) { try { sessionStorage.setItem('ad_switch', '1'); } catch (e) {} }
+      location.reload();
+    });
+  }
+  function addAccountButton() {
+    var b = document.createElement('button');
+    b.textContent = '\u{1F464}';
+    b.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:2147482000;width:34px;height:34px;border-radius:17px;border:1px solid #ffffff55;background:#00000066;color:#fff;font-size:16px;padding:0;opacity:.55';
+    var panel = document.createElement('div');
+    panel.style.cssText = 'position:fixed;left:6px;bottom:46px;z-index:2147482001;display:none;background:#0d1530f2;color:#fff;border:1px solid #ffffff44;border-radius:12px;padding:12px;font-family:system-ui,sans-serif;font-size:14px;min-width:190px';
+    function row(t, fn) { var x = document.createElement('button'); x.textContent = t; x.style.cssText = 'display:block;width:100%;margin-top:8px;padding:9px;border-radius:8px;border:0;background:#1d9bf0;color:#fff;font-size:14px;font-weight:600'; x.onclick = fn; panel.appendChild(x); }
+    var who = document.createElement('div'); who.style.cssText = 'opacity:.85;word-break:break-all'; panel.appendChild(who);
+    row('Switch player', function () { signOut(true); });
+    row('Log out', function () { signOut(false); });
+    b.onclick = function () { who.textContent = 'Signed in as ' + (ls(NK) || 'your account'); panel.style.display = panel.style.display === 'none' ? 'block' : 'none'; };
+    document.body.appendChild(b); document.body.appendChild(panel);
+  }
+
+  // ---------- start ----------
+  function boot() {
+    document.body.appendChild(gate);
+    var tok = ls(TK);
+    if (!tok) {
+      showGate(); resumePending();
+      try { if (sessionStorage.getItem('ad_switch')) { sessionStorage.removeItem('ad_switch'); startSignIn(); } } catch (e) {}
+      return;
+    }
+    fetchName(tok);
+    var done = false, go = function () { if (done) return; done = true; startGame(); };
+    pull(tok, go); setTimeout(go, 3500); // cached sign-in: the game still opens without internet
+  }
+  setInterval(function () { push(false); }, 20000);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) push(false); else if (!ls(TK) && !started) resumePending(); });
+  if (document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
+})();
+
+
+</script>
+</body>
+</html>

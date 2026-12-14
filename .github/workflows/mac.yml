@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        game: [surge, breaker, paint, lexicon, century, siege, cue]
+        game: [surge, breaker, paint, lexicon, century, siege, cue, royal]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
