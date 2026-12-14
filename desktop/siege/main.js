@@ -23,7 +23,7 @@ ipcMain.on('rewarded', () => setTimeout(() => runInPage('window.SBRewardDone&&wi
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 480, height: 900, minWidth: 360, minHeight: 560, backgroundColor: '#040714',
+    width: 480, height: 900, minWidth: 360, minHeight: 560, backgroundColor: '#4a90c8',
     title: app.getName(), autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
   });

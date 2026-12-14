@@ -1,13 +1,13 @@
 {
-  "name": "nebula-strike",
-  "productName": "Nebula Strike",
+  "name": "siege-breaker",
+  "productName": "Siege Breaker",
   "version": "1.0.0",
-  "description": "Nebula Strike",
+  "description": "Siege Breaker",
   "author": "AI Online",
   "main": "main.js",
   "build": {
-    "appId": "uk.org.aionline.nebulastrike.desktop",
-    "productName": "Nebula Strike",
+    "appId": "uk.org.aionline.siegebreaker.desktop",
+    "productName": "Siege Breaker",
     "asar": false,
     "compression": "normal",
     "files": [
