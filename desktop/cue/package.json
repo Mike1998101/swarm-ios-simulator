@@ -1,0 +1,44 @@
+{
+  "name": "cue-master-9",
+  "productName": "Cue Master 9",
+  "version": "1.0.0",
+  "description": "Cue Master 9",
+  "author": "AI Online",
+  "main": "main.js",
+  "build": {
+    "appId": "uk.org.aionline.cuemaster9.desktop",
+    "productName": "Cue Master 9",
+    "asar": false,
+    "compression": "normal",
+    "files": [
+      "main.js",
+      "preload.js",
+      "www/**"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.games"
+    },
+    "directories": {
+      "output": "dist"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  }
+}

@@ -15,6 +15,7 @@ jobs:
           - { game: nebula,  app: "Nebula Strike", bundle: "uk.org.aionline.nebulastrike", version: "1.0" }
           - { game: century, app: "Century Blast Arena", bundle: "uk.org.aionline.centuryblast", version: "1.0" }
           - { game: siege,   app: "Siege Breaker", bundle: "uk.org.aionline.siegebreaker", version: "1.0" }
+          - { game: cue,     app: "Cue Master 9", bundle: "uk.org.aionline.cuemaster9", version: "1.0" }
     steps:
       - uses: actions/checkout@v4
       - name: Generate Xcode project
