@@ -21,6 +21,26 @@ jobs:
           cp -R ../../www/${{ matrix.game }} www
           npm install --include=dev
           npx electron-builder --mac dmg --arm64 --x64
+      - name: Launch test (mount dmg, run app, screenshot)
+        continue-on-error: true
+        working-directory: desktop/${{ matrix.game }}
+        run: |
+          DMG=$(ls dist/*arm64*.dmg | head -1)
+          hdiutil attach "$DMG" -mountpoint /tmp/dmgmnt -nobrowse
+          cp -R /tmp/dmgmnt/*.app /tmp/test.app
+          hdiutil detach /tmp/dmgmnt || true
+          xattr -cr /tmp/test.app || true
+          open /tmp/test.app
+          sleep 20
+          screencapture -x /tmp/mac-shot.png || true
+          pgrep -fl "test.app" || echo "NOT RUNNING"
+          pgrep -f "test.app" > /dev/null && echo "LAUNCH_OK" || echo "LAUNCH_FAIL"
+          cp /tmp/mac-shot.png ./mac-shot.png || true
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: mac-${{ matrix.game }}-screenshot
+          path: desktop/${{ matrix.game }}/mac-shot.png
       - uses: actions/upload-artifact@v4
         with:
           name: mac-${{ matrix.game }}
